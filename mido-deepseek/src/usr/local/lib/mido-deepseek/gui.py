@@ -52,9 +52,21 @@ class App(Gtk.Window):
         self.set_border_width(0)
         log("window created")
 
-        mgr = WebKit2.WebsiteDataManager(persistent_storage_path=STORAGE)
-        ctx = WebKit2.WebContext.new_with_website_data_manager(mgr)
-        self.view = WebKit2.WebView.new_with_context(ctx)
+        # 正确属性名是 base_data_directory / base_cache_directory；
+        # 老写法 persistent_storage_path 在 4.1 上不存在，会直接抛 TypeError。
+        # 任何一步失败都回退到默认 WebContext，保证窗口至少能显示、能加载。
+        try:
+            mgr = WebKit2.WebsiteDataManager(
+                base_data_directory=STORAGE,
+                base_cache_directory=STORAGE,
+            )
+            ctx = WebKit2.WebContext.new_with_website_data_manager(mgr)
+            self.view = WebKit2.WebView.new_with_context(ctx)
+            log("webcontext created with persistent storage")
+        except Exception:
+            log("custom webcontext failed, fallback to default:\n" + traceback.format_exc())
+            self.view = WebKit2.WebView.new_with_context(WebKit2.WebContext.get_default())
+            log("webview created with default context")
         st = self.view.get_settings()
         st.set_user_agent(UA)
         st.set_enable_smooth_scrolling(True)

@@ -29,7 +29,7 @@ class PinyinEngine:
     # 只会挤掉真正常用的候选，前缀匹配时降级处理。
     FAKE_SYLLABLES = {"n", "ng", "m", "hm", "hng"}
     # 高频单字优先序列（现代汉语常用字，靠前的优先加权）
-    COMMON_CHARS = "的一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面而方后多定行学法所民得经十三之进着等部度家电力里如水化高自二理起小物现实加量都两体制机当使点从业本去把性好应开它合还因由其些然前外天政四日那社义事平形相全表间样与关各重新线内数正心反你明看原又么利比或但质气第此道向命知常论" 
+    COMMON_CHARS = "的一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面而方后多定行学法所民得经十三之进着等部度家电力里如水化高自二理起小物现实加量都两体制机当使点从业本去把性好应开它合还因由其些然前外天政四日那社义事平形相全表间样与关各重新线内数正心反你明看原又么利比或但质气第此道向命知常论依洛仙歌华春秋雪梦夜光影音画书名花月风山水" 
 
     def __init__(self, cloud=None):
         self.chars = _load_json(os.path.join(LIB, "pinyin-table.json"), {})
@@ -76,11 +76,11 @@ class PinyinEngine:
                 fake = key in self.FAKE_SYLLABLES
                 # 精确匹配 rank 0；前缀补全按额外字母数排；伪音节降级
                 rank = (0 if exact else 1 + min(extra, 6)) + (30 if fake else 0)
-                for i, ch in enumerate(self.chars[key][:40]):
+                for i, ch in enumerate(self.chars[key][:80]):
                     # 高频字（的一是在不了…）压到最前
                     hot = self._char_rank.get(ch, 999)
-                    # 高频字全局序号 0-120 必定排在非高频字（200+词库序号）之前
-                    sub = hot if hot != 999 else 200 + i
+                    # 高频字全局序号排在前面；非高频字按词库顺序，但设上限避免淹没
+                    sub = hot if hot != 999 else 200 + min(i, 60)
                     scored.append((rank, sub, ch))
         # 2) 词组表：精确及前缀补全（nih→你好/nihao；zhonggu→中国）
         lo, hi = self._prefix_range(self._word_keys, s)
@@ -91,7 +91,14 @@ class PinyinEngine:
                 # 词组整体排在单字之后；补充的常用词（谢谢/在吗）提到词组最前
                 rank = (0 if exact else 1 + min(extra, 6)) + 20
                 for i, w in enumerate(self.words[key][:30]):
-                    sub = (i if w not in self.common_words else -10)
+                    # 生僻叠字四字词（井井有条/竭竭…）大量堆叠，统一降级到词组末尾；
+                    # 常用补充词仍提到最前，普通词按词库顺序。
+                    if len(w) == 4 and w[0] == w[1]:
+                        sub = 100 + i          # 叠字成语排词组最后
+                    elif w in self.common_words:
+                        sub = -10              # 补充常用词最优先
+                    else:
+                        sub = i
                     scored.append((rank, sub, w))
         if with_cloud and self.cloud_enabled:
             for i, c in enumerate(self.cloud_candidates(s)):

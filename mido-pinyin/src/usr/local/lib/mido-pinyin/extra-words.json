@@ -1,112 +1,354 @@
 {
- "xiexie": ["谢谢", "歇歇"],
- "nihao": ["你好"],
- "zaima": ["在吗"],
- "zaiganma": ["在干嘛"],
- "zenme": ["怎么"],
- "zenmeyang": ["怎么样"],
- "shenme": ["什么"],
- "weishme": ["为什么"],
- "weishenme": ["为什么"],
- "shi": ["是", "时", "事", "世界", "是的"],
- "shide": ["是的"],
- "haode": ["好的"],
- "hao": ["好", "号", "豪"],
- "buyong": ["不用"],
- "bukeqi": ["不客气"],
- "meiguanxi": ["没关系"],
- "qingwen": ["请问"],
- "duoshao": ["多少"],
- "nali": ["哪里", "那里"],
- "zhege": ["这个"],
- "nage": ["那个"],
- "women": ["我们"],
- "nimen": ["你们"],
- "tamen": ["他们", "她们", "它们"],
- "dajia": ["大家"],
- "shijian": ["时间"],
- "wenti": ["问题"],
- "zhidao": ["知道"],
- "xianzai": ["现在"],
- "yihui": ["一会"],
- "yixia": ["一下"],
- "yidian": ["一点"],
- "yiding": ["一定"],
- "keyi": ["可以"],
- "buhui": ["不会"],
- "zhunbei": ["准备"],
- "kaishi": ["开始"],
- "jieshu": ["结束"],
- "xihuan": ["喜欢"],
- "aiqing": ["爱情"],
- "pengyou": ["朋友"],
- "jiaren": ["家人"],
- "gongzuo": ["工作"],
- "xuexi": ["学习"],
- "yuyan": ["语言"],
- "zhongwen": ["中文"],
- "yingwen": ["英文"],
- "fanyi": ["翻译"],
- "diannao": ["电脑"],
- "shouji": ["手机"],
- "wangluo": ["网络"],
- "xinwen": ["新闻"],
- "tianqi": ["天气"],
- "chifan": ["吃饭"],
- "shuijiao": ["睡觉"],
- "qichuang": ["起床"],
- "zouba": ["走吧"],
- "laiba": ["来吧"],
- "zhenbang": ["真棒"],
- "haiba": ["还吧"],
- "gongxi": ["恭喜"],
- "zhufu": ["祝福"],
- "duibuqi": ["对不起"],
- "meishi": ["没事"],
- "buguo": ["不过"],
- "suiran": ["虽然"],
- "yinwei": ["因为"],
- "suoyi": ["所以"],
- "ruguo": ["如果"],
- "danshi": ["但是"],
- "houlai": ["后来"],
- "yijing": ["已经"],
- "haihai": ["哈哈"],
- "haha": ["哈哈"],
- "hehe": ["呵呵"],
- "waw": ["哇"],
- "ok": ["好的"],
- "wode": ["我的"],
- "nide": ["你的"],
- "tade": ["他的"],
- "zijide": ["自己的"],
- "dashang": ["打赏"],
- "fufei": ["付费"],
- "xiaoshuo": ["小说"],
- "youxi": ["游戏"],
- "dianying": ["电影"],
- "yinyue": ["音乐"],
- "shipin": ["视频"],
- "tupian": ["图片"],
- "wenjian": ["文件"],
- "xiazai": ["下载"],
- "shangchuan": ["上传"],
- "baocun": ["保存"],
- "shanchu": ["删除"],
- "xiugai": ["修改"],
- "chazhao": ["查找"],
- "sousuo": ["搜索"],
- "shezhi": ["设置"],
- "tianjia": ["添加"],
- "quxiao": ["取消"],
- "queding": ["确定"],
- "fanhui": ["返回"],
- "denglu": ["登录"],
- "zhuce": ["注册"],
- "zhanghao": ["账号"],
- "mima": ["密码"],
- "yanzhengma": ["验证码"],
- "shouquan": ["授权"],
- "saomiao": ["扫码"],
- "erweima": ["二维码"]
+ "xiexie": [
+  "谢谢",
+  "歇歇"
+ ],
+ "nihao": [
+  "你好"
+ ],
+ "zaima": [
+  "在吗"
+ ],
+ "zaiganma": [
+  "在干嘛"
+ ],
+ "zenme": [
+  "怎么"
+ ],
+ "zenmeyang": [
+  "怎么样"
+ ],
+ "shenme": [
+  "什么"
+ ],
+ "weishme": [
+  "为什么"
+ ],
+ "weishenme": [
+  "为什么"
+ ],
+ "shi": [
+  "是",
+  "时",
+  "事",
+  "世界",
+  "是的"
+ ],
+ "shide": [
+  "是的"
+ ],
+ "haode": [
+  "好的"
+ ],
+ "hao": [
+  "好",
+  "号",
+  "豪"
+ ],
+ "buyong": [
+  "不用"
+ ],
+ "bukeqi": [
+  "不客气"
+ ],
+ "meiguanxi": [
+  "没关系"
+ ],
+ "qingwen": [
+  "请问"
+ ],
+ "duoshao": [
+  "多少"
+ ],
+ "nali": [
+  "哪里",
+  "那里"
+ ],
+ "zhege": [
+  "这个"
+ ],
+ "nage": [
+  "那个"
+ ],
+ "women": [
+  "我们"
+ ],
+ "nimen": [
+  "你们"
+ ],
+ "tamen": [
+  "他们",
+  "她们",
+  "它们"
+ ],
+ "dajia": [
+  "大家"
+ ],
+ "shijian": [
+  "时间"
+ ],
+ "wenti": [
+  "问题"
+ ],
+ "zhidao": [
+  "知道"
+ ],
+ "xianzai": [
+  "现在"
+ ],
+ "yihui": [
+  "一会"
+ ],
+ "yixia": [
+  "一下"
+ ],
+ "yidian": [
+  "一点"
+ ],
+ "yiding": [
+  "一定"
+ ],
+ "keyi": [
+  "可以"
+ ],
+ "buhui": [
+  "不会"
+ ],
+ "zhunbei": [
+  "准备"
+ ],
+ "kaishi": [
+  "开始"
+ ],
+ "jieshu": [
+  "结束"
+ ],
+ "xihuan": [
+  "喜欢"
+ ],
+ "aiqing": [
+  "爱情"
+ ],
+ "pengyou": [
+  "朋友"
+ ],
+ "jiaren": [
+  "家人"
+ ],
+ "gongzuo": [
+  "工作"
+ ],
+ "xuexi": [
+  "学习"
+ ],
+ "yuyan": [
+  "语言"
+ ],
+ "zhongwen": [
+  "中文"
+ ],
+ "yingwen": [
+  "英文"
+ ],
+ "fanyi": [
+  "翻译"
+ ],
+ "diannao": [
+  "电脑"
+ ],
+ "shouji": [
+  "手机"
+ ],
+ "wangluo": [
+  "网络"
+ ],
+ "xinwen": [
+  "新闻"
+ ],
+ "tianqi": [
+  "天气"
+ ],
+ "chifan": [
+  "吃饭"
+ ],
+ "shuijiao": [
+  "睡觉"
+ ],
+ "qichuang": [
+  "起床"
+ ],
+ "zouba": [
+  "走吧"
+ ],
+ "laiba": [
+  "来吧"
+ ],
+ "zhenbang": [
+  "真棒"
+ ],
+ "haiba": [
+  "还吧"
+ ],
+ "gongxi": [
+  "恭喜"
+ ],
+ "zhufu": [
+  "祝福"
+ ],
+ "duibuqi": [
+  "对不起"
+ ],
+ "meishi": [
+  "没事"
+ ],
+ "buguo": [
+  "不过"
+ ],
+ "suiran": [
+  "虽然"
+ ],
+ "yinwei": [
+  "因为"
+ ],
+ "suoyi": [
+  "所以"
+ ],
+ "ruguo": [
+  "如果"
+ ],
+ "danshi": [
+  "但是"
+ ],
+ "houlai": [
+  "后来"
+ ],
+ "yijing": [
+  "已经"
+ ],
+ "haihai": [
+  "哈哈"
+ ],
+ "haha": [
+  "哈哈"
+ ],
+ "hehe": [
+  "呵呵"
+ ],
+ "waw": [
+  "哇"
+ ],
+ "ok": [
+  "好的"
+ ],
+ "wode": [
+  "我的"
+ ],
+ "nide": [
+  "你的"
+ ],
+ "tade": [
+  "他的"
+ ],
+ "zijide": [
+  "自己的"
+ ],
+ "dashang": [
+  "打赏"
+ ],
+ "fufei": [
+  "付费"
+ ],
+ "xiaoshuo": [
+  "小说"
+ ],
+ "youxi": [
+  "游戏"
+ ],
+ "dianying": [
+  "电影"
+ ],
+ "yinyue": [
+  "音乐"
+ ],
+ "shipin": [
+  "视频"
+ ],
+ "tupian": [
+  "图片"
+ ],
+ "wenjian": [
+  "文件"
+ ],
+ "xiazai": [
+  "下载"
+ ],
+ "shangchuan": [
+  "上传"
+ ],
+ "baocun": [
+  "保存"
+ ],
+ "shanchu": [
+  "删除"
+ ],
+ "xiugai": [
+  "修改"
+ ],
+ "chazhao": [
+  "查找"
+ ],
+ "sousuo": [
+  "搜索"
+ ],
+ "shezhi": [
+  "设置"
+ ],
+ "tianjia": [
+  "添加"
+ ],
+ "quxiao": [
+  "取消"
+ ],
+ "queding": [
+  "确定"
+ ],
+ "fanhui": [
+  "返回"
+ ],
+ "denglu": [
+  "登录"
+ ],
+ "zhuce": [
+  "注册"
+ ],
+ "zhanghao": [
+  "账号"
+ ],
+ "mima": [
+  "密码"
+ ],
+ "yanzhengma": [
+  "验证码"
+ ],
+ "shouquan": [
+  "授权"
+ ],
+ "saomiao": [
+  "扫码"
+ ],
+ "erweima": [
+  "二维码"
+ ],
+ "luotianyi": [
+  "洛天依"
+ ],
+ "tianyi": [
+  "天依"
+ ],
+ "jingjingyoutiao": [
+  "井井有条"
+ ],
+ "yiyibushe": [
+  "依依不舍"
+ ]
 }
