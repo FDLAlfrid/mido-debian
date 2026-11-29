@@ -4,7 +4,11 @@
 以 root 运行，监听 127.0.0.1，处理亮度/充电/apt/软件源等需要提权的操作。
 前端(GUI)以普通用户运行，通过本地 HTTP + token 调用，全程无密码弹窗。
 """
-import os, sys, json, time, re, subprocess, threading
+import os, sys, json, time, re, subprocess, threading, signal
+try:
+    import pwd
+except Exception:
+    pwd = None
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 CONF = "/etc/mido-control.conf"
@@ -18,6 +22,17 @@ DEFAULT = {
     "trickle_threshold": "90",
     "trickle_current": "300000",
     "interval": "30",
+    "autoclean": "0",
+    "autoclean_threshold": "0",        # 0=不看内存；否则 RSS 超过这个(KB)才清理
+    "autoclean_blacklist": "gnome-software",   # 只清理明确列出的无用后台进程名
+    "autoclean_whitelist": "phosh,phoc,squeekboard,systemd,gnome-shell,evolution-alarm-notify",
+}
+
+# 绝对不能杀的关键进程（含系统/桌面/输入/我们自己的服务）
+PROTECTED_PROC = {
+    "systemd", "init", "kthreadd", "phosh", "phoc", "squeekboard",
+    "mido-control", "gnome-shell", "dbus-daemon", "dbus-daemon-launch-helper",
+    "sshd", "getty", "login", "NetworkManager", "wpa_supplicant",
 }
 
 BAT_DIR = "/sys/class/power_supply/qcom-battery"
@@ -403,6 +418,122 @@ def run_apt(action, name=""):
         return {"ok": False, "error": str(e)}
 
 
+# ---------------- 后台进程监控 / 清理 ----------------
+
+def proc_list():
+    """列出用户进程，按 RSS 内存降序。只保留有名字的进程，标注是否可安全清理。"""
+    procs = []
+    try:
+        r = subprocess.run(
+            ["ps", "-eo", "pid=,user=,rss=,comm=,args="],
+            capture_output=True, text=True, timeout=20)
+    except Exception as e:
+        log("proc_list: %s" % e)
+        return []
+    conf = load_conf()
+    wl = set(x.strip() for x in conf.get("autoclean_whitelist", "").split(",") if x.strip())
+    for line in r.stdout.splitlines():
+        parts = line.strip().split(None, 4)
+        if len(parts) < 4:
+            continue
+        try:
+            pid = int(parts[0]); rss = int(parts[2])
+        except Exception:
+            continue
+        user = parts[1]
+        comm = parts[3]
+        args = parts[4] if len(parts) > 4 else comm
+        # 内核线程等没有实际命令行的跳过
+        if not comm or pid <= 2:
+            continue
+        safe = comm in PROTECTED_PROC or comm in wl
+        procs.append({
+            "pid": pid, "user": user, "rss": rss,
+            "name": comm, "cmd": args[:160],
+            "protected": safe,
+        })
+    procs.sort(key=lambda x: -x["rss"])
+    return procs
+
+
+def system_metrics():
+    """系统负载/内存/温度，用于后台页顶部概览。"""
+    d = {}
+    try:
+        for line in open("/proc/meminfo"):
+            if line.startswith("MemTotal:"):
+                d["mem_total"] = int(line.split()[1])
+            elif line.startswith("MemAvailable:"):
+                d["mem_available"] = int(line.split()[1])
+            elif line.startswith("SwapTotal:"):
+                d["swap_total"] = int(line.split()[1])
+            elif line.startswith("SwapFree:"):
+                d["swap_free"] = int(line.split()[1])
+        la = os.getloadavg()
+        d["load"] = [round(x, 2) for x in la]
+    except Exception:
+        pass
+    d["temp"] = sysnum("/sys/class/thermal/thermal_zone0/temp") / 1000.0
+    return d
+
+
+def kill_proc(pid, force=False):
+    """结束一个进程。受保护名单和白名单拦截，防止杀掉桌面/系统。"""
+    try:
+        pid = int(pid)
+    except Exception:
+        return {"ok": False, "error": "bad pid"}
+    if pid <= 2 or pid == os.getpid():
+        return {"ok": False, "error": "禁止结束系统关键进程"}
+    try:
+        r = subprocess.run(["ps", "-p", str(pid), "-o", "comm="],
+                           capture_output=True, text=True, timeout=5)
+        comm = r.stdout.strip().splitlines()[0].strip() if r.stdout.strip() else ""
+    except Exception:
+        comm = ""
+    conf = load_conf()
+    wl = set(x.strip() for x in conf.get("autoclean_whitelist", "").split(",") if x.strip())
+    if comm in PROTECTED_PROC or comm in wl:
+        return {"ok": False, "error": "受保护进程，拒绝结束: " + comm}
+    try:
+        os.kill(pid, signal.SIGKILL if force else signal.SIGTERM)
+        log("kill pid=%s comm=%s force=%s" % (pid, comm, force))
+        return {"ok": True, "pid": pid, "comm": comm}
+    except ProcessLookupError:
+        return {"ok": False, "error": "进程已不存在"}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
+def autoclean_loop():
+    """自动清理：定期结束黑名单里的后台进程。默认关闭。
+    只按显式黑名单，不按内存阈值，避免误杀正在使用的 WebKit 应用。"""
+    while True:
+        try:
+            conf = load_conf()
+            if conf.get("autoclean", "0") == "1":
+                blacklist = set(x.strip() for x in
+                                conf.get("autoclean_blacklist", "").split(",") if x.strip())
+                try:
+                    threshold = int(conf.get("autoclean_threshold", "0"))
+                except Exception:
+                    threshold = 0
+                killed = []
+                for p in proc_list():
+                    if p["protected"] or p["name"] not in blacklist:
+                        continue
+                    if threshold > 0 and p["rss"] < threshold:
+                        continue
+                    r = kill_proc(p["pid"])
+                    if r.get("ok"):
+                        killed.append("%s(%sKB)" % (p["name"], p["rss"]))
+                if killed:
+                    log("autoclean killed: " + ", ".join(killed))
+        except Exception as e:
+            log("autoclean_loop: %s" % e)
+        time.sleep(120)
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -439,6 +570,15 @@ class Handler(BaseHTTPRequestHandler):
             with HISTORY_LOCK:
                 data = list(HISTORY[-120:])
             self.reply({"ok": True, "data": data})
+        elif p == "/procs":
+            self.reply({"ok": True, "data": proc_list(), "metrics": system_metrics()})
+        elif p == "/autoclean":
+            c = load_conf()
+            self.reply({"ok": True, "data": {
+                "enabled": c.get("autoclean", "0") == "1",
+                "blacklist": c.get("autoclean_blacklist", ""),
+                "threshold": c.get("autoclean_threshold", "0"),
+            }})
         else:
             self.reply({"ok": False, "error": "not found"}, 404)
 
@@ -493,6 +633,26 @@ class Handler(BaseHTTPRequestHandler):
                     f.write(content)
                 self.reply({"ok": True})
 
+            elif p == "/proc/kill":
+                r = kill_proc(d.get("pid"), force=bool(d.get("force")))
+                self.reply(r)
+
+            elif p == "/autoclean":
+                c = load_conf()
+                if "enabled" in d:
+                    c["autoclean"] = "1" if d.get("enabled") else "0"
+                if "blacklist" in d:
+                    # 允许逗号/空格分隔，strip 掉空白，禁止换行防止注入配置
+                    items = re.split(r"[,，\s]+", str(d.get("blacklist", "")))
+                    c["autoclean_blacklist"] = ",".join(x for x in items if re.fullmatch(r"[A-Za-z0-9_\-]+", x))
+                if "threshold" in d:
+                    try:
+                        c["autoclean_threshold"] = str(max(0, int(d["threshold"])))
+                    except Exception:
+                        pass
+                save_conf(c)
+                self.reply({"ok": True})
+
             elif p == "/app/hold":
                 name = str(d.get("name", "")).strip()
                 action = d.get("action", "hold")
@@ -539,6 +699,7 @@ def main():
             f.write("mido-control")
     threading.Thread(target=charge_loop, daemon=True).start()
     threading.Thread(target=charge_monitor_loop, daemon=True).start()
+    threading.Thread(target=autoclean_loop, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     log("listening on 127.0.0.1:%d" % PORT)
     srv.serve_forever()
