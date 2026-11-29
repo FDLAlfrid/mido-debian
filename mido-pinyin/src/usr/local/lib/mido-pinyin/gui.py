@@ -33,7 +33,7 @@ class App(Gtk.Window):
 
         # 输入拼音
         self.entry = Gtk.Entry()
-        self.entry.set_placeholder_text("输入拼音，如 nihao / xiexie")
+        self.entry.set_placeholder_text("输入拼音开头即可预测，如 nih / xiex")
         self.entry.connect("changed", self.on_input)
         self.entry.connect("activate", self.on_first_candidate)
         v.pack_start(self.entry, False, False, 0)
@@ -122,7 +122,7 @@ class App(Gtk.Window):
         self.page_lbl.set_label("第 %d/%d 页" % (self.page + 1, total_pages))
         if not self.cands:
             self.info.set_label("输入拼音后点选汉字；可连续选字组词")
-            self.grid.attach(Gtk.Label(label="无候选字，试试完整拼音，如 nihao"), 0, 0, COLS, 1)
+            self.grid.attach(Gtk.Label(label="无候选字，试试拼音开头，如 nih 出你好"), 0, 0, COLS, 1)
             return
         self.info.set_label("共 %d 个候选，点字加入下方文本框" % len(self.cands))
         start = self.page * PAGE
