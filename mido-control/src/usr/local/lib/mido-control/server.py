@@ -265,19 +265,114 @@ def parse_installed_size(s):
     return int(val * mult.get(m.group(2).lower(), 1))
 
 
+def read_desktop(path):
+    d = {}
+    try:
+        in_main = False
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith("["):
+                    in_main = (line == "[Desktop Entry]")
+                    continue
+                if not in_main or "=" not in line or line.startswith("#"):
+                    continue
+                k, v = line.split("=", 1)
+                d[k.strip()] = v.strip()
+    except Exception:
+        pass
+    return d
+
+
+def desktop_app_map():
+    """包名 -> 桌面条目（判断哪些包是真正有图标的应用）。"""
+    mapping = {}
+    try:
+        r = subprocess.run(["dpkg", "-S", "/usr/share/applications/*.desktop"],
+                           capture_output=True, text=True, timeout=30)
+        pairs = []
+        for line in r.stdout.splitlines():
+            if ": " not in line:
+                continue
+            owners, path = line.split(": ", 1)
+            pairs.append((owners.split(",")[0].strip(), path))
+        if not pairs:
+            import glob
+            for path in glob.glob("/usr/share/applications/*.desktop"):
+                pairs.append((os.path.basename(path)[:-8], path))
+        for pkg, path in pairs:
+            d = read_desktop(path)
+            if d.get("NoDisplay", "").lower() == "true" or d.get("Hidden", "").lower() == "true":
+                continue
+            if d.get("Type", "Application") != "Application" or not d.get("Name"):
+                continue
+            mapping.setdefault(pkg, {
+                "appname": d.get("Name", ""),
+                "icon": d.get("Icon", ""),
+                "desktop": os.path.basename(path),
+                "comment": d.get("Comment", ""),
+                "categories": d.get("Categories", ""),
+            })
+    except Exception as e:
+        log("desktop_app_map: %s" % e)
+    return mapping
+
+
+def package_descriptions():
+    """从 /var/lib/dpkg/status 取包简介（第一段 Description）。"""
+    out = {}
+    try:
+        text = open("/var/lib/dpkg/status", encoding="utf-8", errors="replace").read()
+        for stanza in text.split("\n\n"):
+            pkg = desc = None
+            installed = False
+            for line in stanza.splitlines():
+                if line.startswith("Package:"):
+                    pkg = line.split(":", 1)[1].strip()
+                elif line.startswith("Status:"):
+                    installed = "install ok installed" in line
+                elif line.startswith("Description:") and desc is None:
+                    desc = line.split(":", 1)[1].strip()
+            if pkg and installed and desc:
+                out[pkg] = desc
+    except Exception as e:
+        log("package_descriptions: %s" % e)
+    return out
+
+
+def held_packages():
+    try:
+        r = subprocess.run(["apt-mark", "showhold"], capture_output=True,
+                           text=True, timeout=20)
+        return set(x.strip() for x in r.stdout.splitlines() if x.strip())
+    except Exception:
+        return set()
+
+
 def list_apps():
     try:
         r = subprocess.run(
             ["dpkg-query", "-W", "-f=${Package}\t${Version}\t${Installed-Size}\n"],
             capture_output=True, text=True, timeout=60,
         )
+        desktops = desktop_app_map()
+        descs = package_descriptions()
+        holds = held_packages()
         apps = []
         for line in r.stdout.splitlines():
             parts = line.split("\t")
             if len(parts) < 3:
                 continue
-            size = parse_installed_size(parts[2])
-            apps.append({"name": parts[0], "version": parts[1], "size": size})
+            name = parts[0]
+            info = dict(desktops.get(name, {}))
+            info.update({
+                "name": name,
+                "version": parts[1],
+                "size": parse_installed_size(parts[2]),
+                "description": descs.get(name, ""),
+                "hold": name in holds,
+            })
+            apps.append(info)
         apps.sort(key=lambda x: x["name"])
         return apps
     except Exception as e:
@@ -397,6 +492,18 @@ class Handler(BaseHTTPRequestHandler):
                 with open(path, "w") as f:
                     f.write(content)
                 self.reply({"ok": True})
+
+            elif p == "/app/hold":
+                name = str(d.get("name", "")).strip()
+                action = d.get("action", "hold")
+                if not re.fullmatch(r"[A-Za-z0-9.+\-:]+", name):
+                    return self.reply({"ok": False, "error": "bad package name"}, 400)
+                if action not in ("hold", "unhold"):
+                    return self.reply({"ok": False, "error": "bad action"}, 400)
+                r = subprocess.run(["apt-mark", action, name], capture_output=True,
+                                   text=True, timeout=60)
+                self.reply({"ok": r.returncode == 0,
+                            "output": (r.stdout + r.stderr).strip()[-2000:]})
 
             elif p in ("/apt-update", "/app/install", "/app/remove", "/app/autoremove"):
                 if not APT_LOCK.acquire(blocking=False):

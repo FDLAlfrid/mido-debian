@@ -5,8 +5,8 @@
 """
 import gi
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, GLib, Gdk
-import json, urllib.request, urllib.error, threading, subprocess
+from gi.repository import Gtk, GLib, Gdk, GdkPixbuf
+import os, json, urllib.request, urllib.error, threading, subprocess
 
 BASE = "http://127.0.0.1:8899"
 
@@ -279,30 +279,44 @@ class App(Gtk.Window):
         title.set_use_markup(True)
         v.pack_start(title, False, False, 0)
 
-        # 搜索/安装/筛选：输入即筛选文字；下拉按大小筛选；列表里没有的包名点"安装"在线装
+        # 搜索/安装
         h = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self.e_pkg = Gtk.Entry()
         self.e_pkg.set_placeholder_text("搜索已装包 / 输入包名安装")
         self.e_pkg.set_size_request(-1, 56)
         self.e_pkg.connect("changed", self.on_search)
         h.pack_start(self.e_pkg, True, True, 0)
-        self.size_filter = 0  # KB 阈值，0 = 全部
-        self.cmb_filter = Gtk.ComboBoxText()
-        for label in ("全部", "≥1MB", "≥10MB", "≥50MB"):
-            self.cmb_filter.append_text(label)
-        self.cmb_filter.set_active(0)
-        self.cmb_filter.connect("changed", self.on_size_filter)
-        self.cmb_filter.set_size_request(150, 56)
-        h.pack_start(self.cmb_filter, False, False, 0)
         self.b_inst = Gtk.Button(label="安装")
         self.b_inst.connect("clicked", self.on_install)
         self.b_inst.set_size_request(110, 56)
         h.pack_start(self.b_inst, False, False, 0)
         v.pack_start(h, False, False, 0)
 
+        # 第二行：类型筛选 + 大小筛选
+        hf = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.cmb_kind = Gtk.ComboBoxText()
+        for label in ("全部", "仅应用", "仅依赖", "已保持版本"):
+            self.cmb_kind.append_text(label)
+        self.cmb_kind.set_active(0)
+        self.cmb_kind.connect("changed", self.on_kind_filter)
+        self.cmb_kind.set_size_request(150, 52)
+        hf.pack_start(self.cmb_kind, False, False, 0)
+        self.size_filter = 0  # KB 阈值，0 = 全部
+        self.cmb_filter = Gtk.ComboBoxText()
+        for label in ("不限大小", "≥1MB", "≥10MB", "≥50MB"):
+            self.cmb_filter.append_text(label)
+        self.cmb_filter.set_active(0)
+        self.cmb_filter.connect("changed", self.on_size_filter)
+        self.cmb_filter.set_size_request(150, 52)
+        hf.pack_start(self.cmb_filter, False, False, 0)
+        hf.pack_start(Gtk.Label(label="应用=桌面有图标，依赖=库和服务",
+                                xalign=0), True, True, 0)
+        v.pack_start(hf, False, False, 0)
+
         # 已安装列表：store(可排序) → filter(筛选) → sort(转发排序给视图)
         # 注意：TreeModelFilter 本身不可排序，必须加 TreeModelSort 层，列头点击才生效
-        self.store = Gtk.ListStore(str, str, int, str)  # 包名, 版本, 大小KB, 大小显示
+        # 列: 包名, 版本, 大小KB, 大小显示, 类型, 保持
+        self.store = Gtk.ListStore(str, str, int, str, str, str)
         self.store.set_sort_column_id(0, Gtk.SortType.ASCENDING)
         self.filter = self.store.filter_new()
         self.filter.set_visible_func(self.apps_visible)
@@ -310,45 +324,72 @@ class App(Gtk.Window):
         tv = Gtk.TreeView(model=self.sortmod)
         tv.set_rules_hint(True)
         rend_name = Gtk.CellRendererText()
-        rend_name.set_property("ellipsize", 3)  # END，长包名省略不撑爆
-        col_name = Gtk.TreeViewColumn("包名", rend_name, text=0)
+        rend_name.set_property("ellipsize", 3)
+        col_name = Gtk.TreeViewColumn("包/应用", rend_name, text=0)
         col_name.set_sort_column_id(0)
         col_name.set_resizable(True)
-        col_name.set_min_width(180)
+        col_name.set_min_width(160)
         col_name.set_expand(True)
+        col_kind = Gtk.TreeViewColumn("类型", Gtk.CellRendererText(), text=4)
+        col_kind.set_sort_column_id(4)
+        col_kind.set_min_width(60)
         col_ver = Gtk.TreeViewColumn("版本", Gtk.CellRendererText(), text=1)
         col_ver.set_sort_column_id(1)
-        col_ver.set_min_width(130)
-        col_size = Gtk.TreeViewColumn("大小", Gtk.CellRendererText(text=3), xalign=1.0)
+        col_ver.set_min_width(110)
+        rend_size = Gtk.CellRendererText()
+        rend_size.set_property("xalign", 1.0)
+        col_size = Gtk.TreeViewColumn("大小", rend_size, text=3)
         col_size.set_sort_column_id(2)
-        col_size.set_min_width(110)
-        for c in (col_name, col_ver, col_size):
+        col_size.set_min_width(90)
+        col_hold = Gtk.TreeViewColumn("保持", Gtk.CellRendererText(), text=5)
+        col_hold.set_sort_column_id(5)
+        col_hold.set_min_width(55)
+        for c in (col_name, col_kind, col_ver, col_size, col_hold):
             tv.append_column(c)
-        self.col_name, self.col_ver, self.col_size = col_name, col_ver, col_size
         sw = Gtk.ScrolledWindow()
         sw.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         sw.add(tv)
-        sw.set_min_content_height(320)
+        sw.set_min_content_height(280)
         sw.set_vexpand(True)
         v.pack_start(sw, True, True, 0)
 
         self.sel = tv.get_selection()
+        self.sel.connect("changed", self.on_app_selected)
         self.lbl_count = Gtk.Label(label="加载中...", xalign=0)
         v.pack_start(self.lbl_count, False, False, 0)
 
+        # 详情面板：图标 + 名称 + 简介 + 元数据
+        hd = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        self.img_app = Gtk.Image()
+        self.img_app.set_size_request(64, 64)
+        hd.pack_start(self.img_app, False, False, 0)
+        vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        self.lbl_app_title = Gtk.Label(label="选中包查看详情", xalign=0)
+        self.lbl_app_title.set_name("appname")
+        self.lbl_app_desc = Gtk.Label(label="", xalign=0)
+        self.lbl_app_desc.set_line_wrap(True)
+        self.lbl_app_meta = Gtk.Label(label="", xalign=0)
+        self.lbl_app_meta.set_line_wrap(True)
+        for w in (self.lbl_app_title, self.lbl_app_desc, self.lbl_app_meta):
+            vb.pack_start(w, False, False, 0)
+        hd.pack_start(vb, True, True, 0)
+        v.pack_start(hd, False, False, 0)
+
         hb = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        self.b_rm = Gtk.Button(label="卸载选中")
+        self.b_hold = Gtk.Button(label="保持版本")
+        self.b_hold.set_tooltip_text("保持后 apt 升级不会动这个包的版本")
+        self.b_hold.connect("clicked", self.on_hold)
+        self.b_launch = Gtk.Button(label="启动应用")
+        self.b_launch.connect("clicked", self.on_launch)
+        self.b_rm = Gtk.Button(label="卸载")
         self.b_rm.connect("clicked", self.on_remove)
-        self.b_rm.set_size_request(-1, 64)
-        hb.pack_start(self.b_rm, True, True, 0)
         self.b_up = Gtk.Button(label="更新源")
         self.b_up.connect("clicked", self.on_update)
-        self.b_up.set_size_request(-1, 64)
-        hb.pack_start(self.b_up, True, True, 0)
-        self.b_clean = Gtk.Button(label="清理孤儿包")
+        self.b_clean = Gtk.Button(label="清理孤儿")
         self.b_clean.connect("clicked", self.on_autoremove)
-        self.b_clean.set_size_request(-1, 64)
-        hb.pack_start(self.b_clean, True, True, 0)
+        for b in (self.b_hold, self.b_launch, self.b_rm, self.b_up, self.b_clean):
+            b.set_size_request(-1, 64)
+            hb.pack_start(b, True, True, 0)
         v.pack_start(hb, False, False, 0)
 
         self.logview = Gtk.TextView()
@@ -367,7 +408,7 @@ class App(Gtk.Window):
     def set_busy(self, busy, text=None):
         """apt 操作进行中禁用全部操作按钮，防止并发请求撞系统锁。"""
         self._busy = busy
-        for b in (self.b_inst, self.b_rm, self.b_up, self.b_clean):
+        for b in (self.b_inst, self.b_rm, self.b_up, self.b_clean, self.b_hold):
             b.set_sensitive(not busy)
         if text:
             self.msg(text)
@@ -375,12 +416,27 @@ class App(Gtk.Window):
     def apps_visible(self, model, it, data):
         if self.size_filter and model.get_value(it, 2) < self.size_filter:
             return False
+        kind = getattr(self, "kind_filter", 0)
+        is_app = model.get_value(it, 4) == "应用"
+        if kind == 1 and not is_app:
+            return False
+        if kind == 2 and is_app:
+            return False
+        if kind == 3 and not model.get_value(it, 5):
+            return False
         if not self.search_text:
             return True
-        return self.search_text in model.get_value(it, 0).lower()
+        return (self.search_text in model.get_value(it, 0).lower() or
+                self.search_text in (getattr(self, "apps_data", {}).get(
+                    model.get_value(it, 0), {}).get("appname") or "").lower())
 
     def on_size_filter(self, combo):
         self.size_filter = (0, 1024, 10240, 51200)[combo.get_active()]
+        self.filter.refilter()
+        self.update_count()
+
+    def on_kind_filter(self, combo):
+        self.kind_filter = combo.get_active()
         self.filter.refilter()
         self.update_count()
 
@@ -391,19 +447,88 @@ class App(Gtk.Window):
 
     def update_count(self):
         n = len(list(self.filter))
-        self.lbl_count.set_label("匹配 %d 个包" % n if (self.search_text or self.size_filter)
-                                 else "共 %d 个已安装包" % n)
+        active = (self.search_text or self.size_filter or getattr(self, "kind_filter", 0))
+        self.lbl_count.set_label("匹配 %d 个包" % n if active else "共 %d 个已安装包" % n)
 
     def load_apps(self):
         r = api("/apps")
         apps = r.get("data", [])
         def fill():
             self.store.clear()
+            self.apps_data = {}
             for a in apps:
-                self.store.append([a["name"], a["version"], int(a.get("size", 0) or 0),
-                                   human_size(a.get("size", 0))])
+                size = int(a.get("size", 0) or 0)
+                self.apps_data[a["name"]] = a
+                self.store.append([
+                    a["name"], a["version"], size, human_size(size),
+                    "应用" if a.get("desktop") else "依赖",
+                    "保持" if a.get("hold") else "",
+                ])
             self.update_count()
         GLib.idle_add(fill)
+
+    def selected_app(self):
+        model, it = self.sel.get_selected()
+        if not it:
+            return None
+        name = model.get_value(it, 0)
+        return getattr(self, "apps_data", {}).get(name)
+
+    def on_app_selected(self, sel):
+        a = self.selected_app()
+        if not a:
+            return
+        title = a.get("appname") or a["name"]
+        self.lbl_app_title.set_label("%s  ·  %s" % (title, a["name"]))
+        self.lbl_app_desc.set_label(a.get("description") or a.get("comment") or "（无简介）")
+        parts = ["版本 %s" % a.get("version", "?"),
+                 "大小 %s" % human_size(a.get("size", 0)),
+                 "类型 %s" % ("桌面应用" if a.get("desktop") else "依赖/服务"),
+                 "保持版本 %s" % ("是" if a.get("hold") else "否")]
+        self.lbl_app_meta.set_label("   ".join(parts))
+        self.b_hold.set_label("取消保持" if a.get("hold") else "保持版本")
+        self.b_launch.set_sensitive(bool(a.get("desktop")))
+        self.load_app_icon(a.get("icon", ""))
+
+    def load_app_icon(self, icon):
+        def work():
+            pix = None
+            try:
+                if icon and os.path.exists(icon):
+                    pix = GdkPixbuf.Pixbuf.new_from_file_at_size(icon, 64, 64)
+                elif icon:
+                    pix = Gtk.IconTheme.get_default().load_icon(icon, 64, 0)
+            except Exception:
+                pass
+            if pix is None:
+                pix = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, True, 8, 64, 64)
+                pix.fill(0xddddddff)
+            GLib.idle_add(self.img_app.set_from_pixbuf, pix)
+        threading.Thread(target=work, daemon=True).start()
+
+    def on_hold(self, w):
+        a = self.selected_app()
+        if not a:
+            self.msg("请先选中一个包")
+            return
+        action = "unhold" if a.get("hold") else "hold"
+        r = api("/app/hold", {"name": a["name"], "action": action})
+        if r.get("ok"):
+            self.msg(("已保持 " if action == "hold" else "已取消保持 ") + a["name"])
+            self.load_apps()
+        else:
+            self.msg("失败: " + str(r.get("error") or r.get("output") or ""))
+
+    def on_launch(self, w):
+        a = self.selected_app()
+        if not a or not a.get("desktop"):
+            self.msg("这个包没有桌面入口")
+            return
+        try:
+            subprocess.Popen(["gtk-launch", a["desktop"]])
+            self.msg("正在启动 " + (a.get("appname") or a["name"]))
+        except Exception as e:
+            self.msg("启动失败: " + str(e))
 
     def log(self, text):
         self.logbuf.set_text(text or "")
