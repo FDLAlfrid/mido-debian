@@ -20,7 +20,7 @@ def log(msg):
         pass
 
 
-log("=== start 0.3.0 ===")
+log("=== start 0.3.3 ===")
 # Adreno 506 上 DMABUF 渲染可能透明：软件渲染回退，导入 GTK 之前设置
 os.environ.setdefault("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
 os.environ.setdefault("WEBKIT_DISABLE_COMPOSITING_MODE", "1")
@@ -71,13 +71,16 @@ class App(Gtk.Window):
         st.set_user_agent(UA)
         st.set_enable_smooth_scrolling(True)
         st.set_enable_javascript(True)
-        st.set_enable_default_context_menu(True)
         self.view.set_zoom_level(1.15)
         # 触屏下 WebView 默认可能拿不到键盘焦点，导致光标不出现、无法输入。
         # 显式声明可聚焦，并在 realize / 页面加载完成后抓取焦点。
-        self.view.set_can_focus(True)
-        self.view.set_focus_on_map(True)
-        self.view.grab_focus()
+        for fn in (lambda: self.view.set_can_focus(True),
+                   lambda: self.view.set_focus_on_map(True),
+                   lambda: self.view.grab_focus()):
+            try:
+                fn()
+            except Exception:
+                log("focus setup skip:\n" + traceback.format_exc())
         self.view.connect("realize", lambda w: self._focus())
         # 点任意位置先确保 WebView 有焦点，输入框光标才会出现
         self.view.connect("button-press-event", self.on_button_press)
@@ -115,14 +118,20 @@ class App(Gtk.Window):
         log("ui assembled, load_uri called")
 
     def _focus(self):
-        self.view.grab_focus()
-        log("focus grabbed: %s" % self.view.is_focus())
+        try:
+            self.view.grab_focus()
+            log("focus grabbed: %s" % self.view.is_focus())
+        except Exception:
+            pass
 
     def on_button_press(self, view, event):
         # 返回 False 让事件继续传给 WebKit 处理输入框，不拦截点击
-        if not view.is_focus():
-            view.grab_focus()
-            log("focus grabbed on button press")
+        try:
+            if not view.is_focus():
+                view.grab_focus()
+                log("focus grabbed on button press")
+        except Exception:
+            pass
         return False
 
     def on_load(self, view, event):
@@ -144,10 +153,13 @@ class App(Gtk.Window):
         win.set_default_size(520, 800)
         w = WebKit2.WebView.new_with_related_view(view)
         w.connect("create", self.on_create)
-        w.set_can_focus(True)
-        w.set_focus_on_map(True)
-        w.connect("realize", lambda x: x.grab_focus())
-        w.connect("button-press-event", lambda x, e: (x.grab_focus(), False)[1])
+        try:
+            w.set_can_focus(True)
+            w.set_focus_on_map(True)
+            w.connect("realize", lambda x: x.grab_focus())
+            w.connect("button-press-event", lambda x, e: (x.grab_focus(), False)[1])
+        except Exception:
+            log("popup focus skip:\n" + traceback.format_exc())
         win.add(w)
         action.activate_with_widget(w, 0)
         win.show_all()
