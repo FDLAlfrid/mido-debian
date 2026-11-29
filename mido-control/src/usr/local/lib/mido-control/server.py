@@ -24,9 +24,14 @@ DEFAULT = {
     "interval": "30",
     "autoclean": "0",
     "autoclean_threshold": "0",        # 0=不看内存；否则 RSS 超过这个(KB)才清理
-    "autoclean_blacklist": "gnome-software",   # 只清理明确列出的无用后台进程名
-    "autoclean_whitelist": "phosh,phoc,squeekboard,systemd,gnome-shell,evolution-alarm-notify",
+    "autoclean_blacklist": (
+        "gnome-software,evolution-alarm-notify,evolution-source-registry,"
+        "evolution-calendar-factory,evolution-addressbook-factory,chatty,gnome-calls,"
+        "blueman-applet,blueman-tray,packagekitd,fwupd,geoclue,gnome-weather,gnome-maps"
+    ),
+    "autoclean_whitelist": "phosh,phoc,squeekboard,systemd,gnome-shell,dbus-daemon,gnome-session-b",
 }
+OLD_BLACKLIST = "gnome-software"   # 1.3.5 旧默认值，升级时迁移到新完整列表
 
 # 绝对不能杀的关键进程（含系统/桌面/输入/我们自己的服务）
 PROTECTED_PROC = {
@@ -71,6 +76,9 @@ def load_conf():
                 d[k.strip()] = v.strip()
     except Exception:
         pass
+    # 升级迁移：旧版只清 gnome-software，自动扩展到新完整列表
+    if d.get("autoclean_blacklist") == OLD_BLACKLIST:
+        d["autoclean_blacklist"] = DEFAULT["autoclean_blacklist"]
     return d
 
 
@@ -505,6 +513,135 @@ def kill_proc(pid, force=False):
         return {"ok": False, "error": str(e)}
 
 
+# 进程分类知识库: (命令行关键字, 类别, 说明)
+# core=桌面/系统核心不可动; optional=Phosh 手机上基本没用; extra=看需求
+PROC_RULES = [
+    ("gnome-software", "optional", "GNOME 软件中心守护，Phosh 上没用，内存大户"),
+    ("evolution-alarm-notify", "optional", "日历闹钟通知，不用日历可关"),
+    ("evolution-source-registry", "optional", "邮件/日历账户同步，没配邮箱可关"),
+    ("evolution-calendar-factory", "optional", "日历服务，不用日历可关"),
+    ("evolution-addressbook-factory", "optional", "通讯录服务，不用通讯录可关"),
+    ("chatty", "optional", "短信 App 守护，没 SIM 卡可关"),
+    ("gnome-calls", "optional", "电话 App 守护，没 SIM 卡可关"),
+    ("blueman-applet", "extra", "蓝牙管理托盘，不用蓝牙可关"),
+    ("blueman-tray", "extra", "蓝牙状态图标，不用蓝牙可关"),
+    ("packagekitd", "extra", "包管理守护，我们用 apt 直连可关"),
+    ("fwupd", "extra", "固件更新守护，基本用不到"),
+    ("geoclue", "extra", "定位服务，不需要定位可关"),
+    ("gnome-contacts", "extra", "联系人 App 守护"),
+    ("gnome-weather", "extra", "天气 App 守护"),
+    ("gnome-maps", "extra", "地图 App 守护"),
+]
+PROC_CATEGORY = {r[0]: r[1] for r in PROC_RULES}
+PROC_DESC = {r[0]: r[2] for r in PROC_RULES}
+
+AUTOSTART_DIRS = ["/etc/xdg/autostart", "/home/user/.config/autostart"]
+
+
+def analyze_procs():
+    """分析后台进程：分类 + 说明 + 可省内存统计。"""
+    out = []
+    total_save = 0
+    for p in proc_list():
+        cmd = p["cmd"].lower()
+        match = next((k for k in PROC_RULES if k[0] in cmd), None)
+        if p["protected"]:
+            cat, desc = "core", "系统/桌面核心，不能结束"
+        elif match:
+            cat, desc = match[1], match[2]
+        else:
+            cat, desc = "unknown", "未分类，需自己判断"
+        p["category"] = cat
+        p["desc"] = desc
+        if cat in ("optional", "extra"):
+            total_save += p["rss"]
+        out.append(p)
+    return {"procs": out, "save_kb": total_save}
+
+
+def autostart_list():
+    """列出 autostart 项，标注是否已被 Hidden=true 覆盖禁用。"""
+    entries = {}
+    for d in AUTOSTART_DIRS:
+        try:
+            for fn in sorted(os.listdir(d)):
+                if not fn.endswith(".desktop"):
+                    continue
+                path = os.path.join(d, fn)
+                info = read_desktop(path)
+                if info.get("NoDisplay", "").lower() == "true":
+                    continue
+                hidden = info.get("Hidden", "").lower() == "true"
+                entries.setdefault(fn, {
+                    "file": fn, "name": info.get("Name", fn[:-8]),
+                    "exec": info.get("Exec", ""), "hidden": hidden,
+                    "path": path,
+                })
+        except Exception:
+            pass
+    # 用户级覆盖优先
+    userdir = AUTOSTART_DIRS[1]
+    try:
+        for fn in os.listdir(userdir):
+            if not fn.endswith(".desktop"):
+                continue
+            info = read_desktop(os.path.join(userdir, fn))
+            if info.get("Hidden", "").lower() == "true" and fn in entries:
+                entries[fn]["hidden"] = True
+    except Exception:
+        pass
+    return sorted(entries.values(), key=lambda x: x["file"])
+
+
+def set_autostart(fn, disable):
+    """在用户级 autostart 目录创建/删除 Hidden=true 覆盖，禁用/启用开机自启。"""
+    if not re.fullmatch(r"[A-Za-z0-9_.+\-]+\.desktop", fn):
+        return {"ok": False, "error": "bad filename"}
+    d = AUTOSTART_DIRS[1]
+    try:
+        os.makedirs(d, exist_ok=True)
+        path = os.path.join(d, fn)
+        if disable:
+            with open(path, "w") as f:
+                f.write("[Desktop Entry]\nType=Application\nHidden=true\n")
+            # root 写的文件要还给 user，否则桌面会话改不了
+            try:
+                import pwd as _pwd
+                u = _pwd.getpwnam("user")
+                os.chown(path, u.pw_uid, u.pw_gid)
+            except Exception:
+                pass
+        else:
+            if os.path.exists(path):
+                os.remove(path)
+        return {"ok": True, "file": fn, "disabled": disable}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
+def optimize_procs():
+    """一键优化：禁用无用进程的开机自启，并结束当前运行的实例。"""
+    disabled, killed = [], []
+    for p in proc_list():
+        cmd = p["cmd"].lower()
+        match = next((k for k in PROC_RULES if k[0] in cmd and k[1] in ("optional", "extra")), None)
+        if not match:
+            continue
+        # 结束当前进程
+        r = kill_proc(p["pid"])
+        if r.get("ok"):
+            killed.append(p["name"])
+        # 找对应 autostart 并禁用
+        key = match[0]
+        for e in autostart_list():
+            if key in e["exec"].lower() or key in e["file"].lower():
+                if not e["hidden"]:
+                    sr = set_autostart(e["file"], True)
+                    if sr.get("ok"):
+                        disabled.append(e["file"])
+    return {"ok": True, "killed": killed, "disabled": disabled}
+
+
 def autoclean_loop():
     """自动清理：定期结束黑名单里的后台进程。默认关闭。
     只按显式黑名单，不按内存阈值，避免误杀正在使用的 WebKit 应用。"""
@@ -572,6 +709,10 @@ class Handler(BaseHTTPRequestHandler):
             self.reply({"ok": True, "data": data})
         elif p == "/procs":
             self.reply({"ok": True, "data": proc_list(), "metrics": system_metrics()})
+        elif p == "/analyze":
+            a = analyze_procs()
+            a["autostart"] = autostart_list()
+            self.reply({"ok": True, **a})
         elif p == "/autoclean":
             c = load_conf()
             self.reply({"ok": True, "data": {
@@ -636,6 +777,14 @@ class Handler(BaseHTTPRequestHandler):
             elif p == "/proc/kill":
                 r = kill_proc(d.get("pid"), force=bool(d.get("force")))
                 self.reply(r)
+
+            elif p == "/proc/optimize":
+                self.reply(optimize_procs())
+
+            elif p == "/autostart":
+                fn = str(d.get("file", ""))
+                disable = bool(d.get("disable", True))
+                self.reply(set_autostart(fn, disable))
 
             elif p == "/autoclean":
                 c = load_conf()

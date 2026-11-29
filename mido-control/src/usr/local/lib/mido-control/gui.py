@@ -588,44 +588,44 @@ class App(Gtk.Window):
             d.destroy()
 
     # ---------- 后台进程 / 自动清理 ----------
+    CAT_TEXT = {"core": "核心", "optional": "可关", "extra": "看需求", "unknown": "未知"}
+
     def page_processes(self):
         v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         v.set_border_width(16)
-        title = Gtk.Label(label="<b>后台进程 · 内存占用与清理</b>")
+        title = Gtk.Label(label="<b>后台进程 · 分析与清理</b>")
         title.set_use_markup(True)
         v.pack_start(title, False, False, 0)
 
-        # 系统概览
-        self.lbl_metrics = Gtk.Label(label="读取系统状态...", xalign=0)
+        self.lbl_metrics = Gtk.Label(label="正在分析后台 ...", xalign=0)
         self.lbl_metrics.set_line_wrap(True)
-        self.lbl_metrics.set_name("metrics")
         v.pack_start(self.lbl_metrics, False, False, 0)
+        self.lbl_save = Gtk.Label(label="", xalign=0)
+        self.lbl_save.set_line_wrap(True)
+        v.pack_start(self.lbl_save, False, False, 0)
 
-        # 操作行：刷新 + 结束选中 + 只显示大进程
         h = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        b_ref = Gtk.Button(label="刷新列表")
+        b_ref = Gtk.Button(label="刷新")
         b_ref.connect("clicked", lambda w: self.load_procs())
-        b_ref.set_size_request(150, 56)
+        b_ref.set_size_request(100, 56)
         h.pack_start(b_ref, False, False, 0)
-        b_kill = Gtk.Button(label="结束选中进程")
+        b_opt = Gtk.Button(label="一键优化")
+        b_opt.set_tooltip_text("结束可关进程 + 禁用其开机自启，保留核心服务")
+        b_opt.connect("clicked", self.on_optimize)
+        b_opt.set_size_request(160, 56)
+        h.pack_start(b_opt, False, False, 0)
+        b_kill = Gtk.Button(label="结束选中")
         b_kill.connect("clicked", self.on_kill_proc)
-        b_kill.set_size_request(180, 56)
+        b_kill.set_size_request(140, 56)
         h.pack_start(b_kill, False, False, 0)
-        self.cmb_big = Gtk.ComboBoxText()
-        for lab in ("全部进程", "≥50MB", "≥100MB", "≥200MB"):
-            self.cmb_big.append_text(lab)
-        self.cmb_big.set_active(0)
-        self.cmb_big.connect("changed", lambda w: self.load_procs())
-        self.cmb_big.set_size_request(130, 56)
-        h.pack_start(self.cmb_big, False, False, 0)
         v.pack_start(h, False, False, 0)
 
-        # 进程列表: pid, 用户, 内存KB, 内存显示, 进程名, 命令行, 受保护
-        self.proc_store = Gtk.ListStore(int, str, int, str, str, str, str)
+        # 进程: pid,user,rss,rss显示,name,cmd,cat,desc
+        self.proc_store = Gtk.ListStore(int, str, int, str, str, str, str, str)
         tv = Gtk.TreeView(model=self.proc_store)
         tv.set_rules_hint(True)
-        for label, col, width in (("PID", 0, 80), ("用户", 1, 90),
-                                  ("内存", 3, 100), ("进程", 4, 160), ("命令", 5, 0)):
+        for label, col, width in (("PID", 0, 75), ("内存", 3, 90),
+                                  ("进程", 4, 150), ("类别", 6, 75), ("说明", 7, 0)):
             rend = Gtk.CellRendererText()
             rend.set_property("ellipsize", 3)
             c = Gtk.TreeViewColumn(label, rend, text=col)
@@ -638,18 +638,49 @@ class App(Gtk.Window):
         sw = Gtk.ScrolledWindow()
         sw.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         sw.add(tv)
-        sw.set_min_content_height(300)
+        sw.set_min_content_height(260)
         sw.set_vexpand(True)
         v.pack_start(sw, True, True, 0)
         self.proc_sel = tv.get_selection()
         self.proc_sel.connect("changed", self.on_proc_selected)
-        self.lbl_proc_detail = Gtk.Label(label="选中进程查看详情；系统关键进程会被保护，无法结束", xalign=0)
+        self.lbl_proc_detail = Gtk.Label(label="选中进程查看详情", xalign=0)
         self.lbl_proc_detail.set_line_wrap(True)
         v.pack_start(self.lbl_proc_detail, False, False, 0)
 
+        # 开机自启列表
+        v.pack_start(Gtk.Label(label="<b>开机自启项</b>（禁用后下次登录不再启动）",
+                               use_markup=True, xalign=0), False, False, 0)
+        self.auto_store = Gtk.ListStore(str, str, str)
+        atv = Gtk.TreeView(model=self.auto_store)
+        for label, col, width in (("项目", 1, 200), ("状态", 2, 80), ("命令", 0, 0)):
+            rend = Gtk.CellRendererText()
+            rend.set_property("ellipsize", 3)
+            c = Gtk.TreeViewColumn(label, rend, text=col)
+            if width:
+                c.set_min_width(width)
+            else:
+                c.set_expand(True)
+            atv.append_column(c)
+        asw = Gtk.ScrolledWindow()
+        asw.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        asw.add(atv)
+        asw.set_min_content_height(130)
+        v.pack_start(asw, False, False, 0)
+        self.auto_sel = atv.get_selection()
+        ha2 = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        b_dis = Gtk.Button(label="禁用选中自启项")
+        b_dis.connect("clicked", lambda w: self.on_autostart(False))
+        b_dis.set_size_request(-1, 56)
+        ha2.pack_start(b_dis, True, True, 0)
+        b_en = Gtk.Button(label="恢复选中自启项")
+        b_en.connect("clicked", lambda w: self.on_autostart(True))
+        b_en.set_size_request(-1, 56)
+        ha2.pack_start(b_en, True, True, 0)
+        v.pack_start(ha2, False, False, 0)
+
         # 自动清理设置
         auto = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        auto.pack_start(Gtk.Label(label="<b>自动清理</b>（每 2 分钟检查一次，只清黑名单里的进程）",
+        auto.pack_start(Gtk.Label(label="<b>自动清理</b>（每 2 分钟清一次黑名单进程）",
                                   use_markup=True, xalign=0), False, False, 0)
         ha = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self.sw_auto = Gtk.Switch()
@@ -658,17 +689,13 @@ class App(Gtk.Window):
         ha.pack_start(Gtk.Label(label="启用", xalign=0), False, False, 0)
         auto.pack_start(ha, False, False, 0)
         self.e_black = Gtk.Entry()
-        self.e_black.set_placeholder_text("要自动清理的进程名，逗号分隔，如 gnome-software,packagekitd")
+        self.e_black.set_placeholder_text("进程名，逗号分隔，如 gnome-software,chatty")
         self.e_black.set_size_request(-1, 56)
         auto.pack_start(self.e_black, False, False, 0)
         b_save = Gtk.Button(label="保存自动清理设置")
         b_save.connect("clicked", self.on_save_autoclean)
         b_save.set_size_request(-1, 56)
         auto.pack_start(b_save, False, False, 0)
-        auto.pack_start(Gtk.Label(
-            label="说明：白名单（phosh/phoc/squeekboard/系统服务）永远不会被结束。"
-                  "手写输入法/浏览器这类正在用的程序请手动结束，别加进黑名单。",
-            xalign=0, wrap=True), False, False, 0)
         v.pack_start(auto, False, False, 0)
 
         self.tab(v, "后台", scroll=False)
@@ -676,38 +703,43 @@ class App(Gtk.Window):
 
     def load_procs(self):
         def work():
-            r = api("/procs", timeout=30)
+            r = api("/analyze", timeout=30)
             GLib.idle_add(self._fill_procs, r)
+            a = api("/autoclean")
+            GLib.idle_add(self._fill_autoclean, a)
         threading.Thread(target=work, daemon=True).start()
 
     def _fill_procs(self, r):
         if not r.get("ok"):
-            self.msg("读取进程失败: " + str(r.get("error", "")))
-            return
+            self.msg("分析失败: " + str(r.get("error", "")))
+            return False
         m = r.get("metrics") or {}
-        total = m.get("mem_total", 0) // 1024
-        avail = m.get("mem_available", 0) // 1024
-        load = m.get("load", [])
         self.lbl_metrics.set_label(
             "内存 可用 %d / %d MB    负载 %s    温度 %.0f°C" %
-            (avail, total, "/".join(str(x) for x in load) or "?", m.get("temp", 0)))
-        # 筛选阈值
-        idx = self.cmb_big.get_active()
-        thr = (0, 51200, 102400, 204800)[idx] if 0 <= idx < 4 else 0
+            (m.get("mem_available", 0) // 1024, m.get("mem_total", 0) // 1024,
+             "/".join(str(x) for x in m.get("load", [])) or "?", m.get("temp", 0)))
+        save = r.get("save_kb", 0) // 1024
+        self.lbl_save.set_label(
+            "<b>可释放约 %d MB</b>（可关+看需求进程合计，一键优化会清掉它们）" % save
+            if save else "没有检测到可优化进程")
+        self.lbl_save.set_use_markup(True)
         self.proc_store.clear()
-        n = 0
-        for p in r.get("data", []):
-            if p.get("rss", 0) < thr:
-                continue
-            flag = "保护" if p.get("protected") else "可清理"
+        for p in r.get("procs", []):
+            cat = p.get("category", "unknown")
             self.proc_store.append([
                 p["pid"], p.get("user", ""), p["rss"],
                 "%.1f MB" % (p["rss"] / 1024.0),
-                p.get("name", ""), p.get("cmd", ""), flag])
-            n += 1
-        self.msg("显示 %d 个进程" % n)
-        # 同时刷新自动清理设置（只在初次/手动刷新时）
-        a = api("/autoclean")
+                p.get("name", ""), p.get("cmd", ""),
+                self.CAT_TEXT.get(cat, cat), p.get("desc", "")])
+        # autostart
+        self.auto_store.clear()
+        for e in r.get("autostart", []):
+            self.auto_store.append([
+                e.get("exec", ""), e.get("name", ""),
+                "已禁用" if e.get("hidden") else "启用"])
+        return False
+
+    def _fill_autoclean(self, a):
         if a.get("ok"):
             d = a["data"]
             self.sw_auto.set_active(bool(d.get("enabled")))
@@ -719,12 +751,59 @@ class App(Gtk.Window):
         model, it = sel.get_selected()
         if not it:
             return
-        pid = model.get_value(it, 0)
         name = model.get_value(it, 4)
         cmd = model.get_value(it, 5)
-        flag = model.get_value(it, 6)
-        self.lbl_proc_detail.set_label(
-            "%s (PID %s) · %s\n%s" % (name, pid, flag, cmd[:120]))
+        cat = model.get_value(it, 6)
+        desc = model.get_value(it, 7)
+        self.lbl_proc_detail.set_label("%s · %s\n%s\n%s" % (name, cat, desc, cmd[:120]))
+
+    def on_optimize(self, w):
+        d = Gtk.MessageDialog(
+            self, Gtk.DialogFlags.MODAL, Gtk.MessageType.QUESTION, Gtk.ButtonsType.YES_NO,
+            "一键优化会：\n1) 结束『可关』『看需求』进程\n2) 禁用它们的开机自启\n\n"
+            "核心服务（桌面/合成器/键盘/安全）不会被碰。\n确定继续？")
+        res = d.run()
+        d.destroy()
+        if res != Gtk.ResponseType.YES:
+            return
+        self.msg("正在优化后台 ...")
+        def work():
+            r = api("/proc/optimize", {}, timeout=60)
+            GLib.idle_add(self._opt_done, r)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _opt_done(self, r):
+        if r.get("ok"):
+            killed = r.get("killed", [])
+            dis = r.get("disabled", [])
+            self.msg("已结束 %d 个进程，禁用 %d 个自启项" % (len(killed), len(dis)))
+        else:
+            self.msg("优化失败: " + str(r.get("error", "")))
+        GLib.timeout_add(600, self.load_procs)
+        return False
+
+    def on_autostart(self, enable):
+        model, it = self.auto_sel.get_selected()
+        if not it:
+            self.msg("请先选中一个自启项")
+            return
+        # store 列: exec, name, status —— 需要从 exec 反查文件名，用 name 匹配不可靠
+        # 用额外请求取列表并按 name+exec 唯一确定
+        name = model.get_value(it, 1)
+        cmd = model.get_value(it, 0)
+        r0 = api("/analyze", timeout=30)
+        fn = ""
+        for e in r0.get("autostart", []):
+            if e.get("name") == name and e.get("exec") == cmd:
+                fn = e.get("file", "")
+                break
+        if not fn:
+            self.msg("找不到对应的自启项")
+            return
+        r = api("/autostart", {"file": fn, "disable": not enable})
+        self.msg(("已恢复 " if enable else "已禁用 ") + name if r.get("ok")
+                 else "操作失败: " + str(r.get("error", "")))
+        GLib.timeout_add(500, self.load_procs)
 
     def on_kill_proc(self, w):
         model, it = self.proc_sel.get_selected()
@@ -733,22 +812,19 @@ class App(Gtk.Window):
             return
         pid = model.get_value(it, 0)
         name = model.get_value(it, 4)
-        flag = model.get_value(it, 6)
-        if flag == "保护":
+        cat = model.get_value(it, 6)
+        if cat == "核心":
             self.msg("系统关键进程，拒绝结束")
             return
         d = Gtk.MessageDialog(self, Gtk.DialogFlags.MODAL, Gtk.MessageType.QUESTION,
                               Gtk.ButtonsType.YES_NO,
-                              "确定结束进程 %s (PID %s)？\n未保存的内容可能丢失。" % (name, pid))
+                              "确定结束进程 %s (PID %s)？" % (name, pid))
         res = d.run()
         d.destroy()
         if res != Gtk.ResponseType.YES:
             return
         r = api("/proc/kill", {"pid": pid})
-        if r.get("ok"):
-            self.msg("已结束 %s" % name)
-        else:
-            self.msg("结束失败: " + str(r.get("error", "")))
+        self.msg(("已结束 " + name) if r.get("ok") else ("失败: " + str(r.get("error", ""))))
         GLib.timeout_add(500, self.load_procs)
 
     def on_save_autoclean(self, w):
