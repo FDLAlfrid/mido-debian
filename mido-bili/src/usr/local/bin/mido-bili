@@ -1,0 +1,3 @@
+#!/bin/sh
+# mido-bili 启动器（普通用户运行，无需 root）
+exec /usr/bin/python3 /usr/local/lib/mido-bili/gui.py

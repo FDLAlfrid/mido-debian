@@ -1,0 +1,11 @@
+Package: mido-bili
+Version: 0.1.2
+Section: net
+Priority: optional
+Architecture: all
+Depends: python3, python3-gi, gir1.2-gtk-3.0, mpv, yt-dlp
+Maintainer: Alfrid <alfrid@qq.com>
+Description: mido touch Bilibili client
+ Touch friendly GTK3 Bilibili client: keyword search with thumbnails,
+ streaming playback via mpv, and yt-dlp downloads to SD card or local
+ storage. Runs as normal user, no root backend needed.

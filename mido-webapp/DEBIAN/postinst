@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+chmod +x /usr/local/bin/webapp-launcher
+gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
+update-desktop-database /usr/share/applications 2>/dev/null || true
+echo "mido-webapp installed. Look for DeepSeek / WorkBuddy / Bilibili in the app drawer."
+exit 0

@@ -4,7 +4,7 @@
 以 root 运行，监听 127.0.0.1，处理亮度/充电/apt/软件源等需要提权的操作。
 前端(GUI)以普通用户运行，通过本地 HTTP + token 调用，全程无密码弹窗。
 """
-import os, sys, json, time, subprocess, threading
+import os, sys, json, time, re, subprocess, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 CONF = "/etc/mido-control.conf"
@@ -153,6 +153,21 @@ def list_sources():
     return out
 
 
+def parse_installed_size(s):
+    """Installed-Size 解析为 KB 整数。
+    dpkg 1.22+ 允许带单位后缀（如 "3 MB"、"1,024"），纯 int() 会解析失败。"""
+    s = (s or "").strip().replace(",", "")
+    m = re.match(r"^([\d.]+)\s*([kKmMgGtT]?)[iI]?[bB]?$", s)
+    if not m:
+        return 0
+    try:
+        val = float(m.group(1))
+    except Exception:
+        return 0
+    mult = {"k": 1, "": 1, "m": 1024, "g": 1024 * 1024, "t": 1024 ** 3}
+    return int(val * mult.get(m.group(2).lower(), 1))
+
+
 def list_apps():
     try:
         r = subprocess.run(
@@ -164,10 +179,7 @@ def list_apps():
             parts = line.split("\t")
             if len(parts) < 3:
                 continue
-            try:
-                size = int(parts[2])
-            except Exception:
-                size = 0
+            size = parse_installed_size(parts[2])
             apps.append({"name": parts[0], "version": parts[1], "size": size})
         apps.sort(key=lambda x: x["name"])
         return apps

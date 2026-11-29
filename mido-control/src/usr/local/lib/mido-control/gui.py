@@ -6,7 +6,7 @@
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk
-import json, urllib.request, urllib.error, threading
+import json, urllib.request, urllib.error, threading, subprocess
 
 BASE = "http://127.0.0.1:8899"
 
@@ -266,36 +266,52 @@ class App(Gtk.Window):
         title.set_use_markup(True)
         v.pack_start(title, False, False, 0)
 
-        # 搜索/安装合一输入框：输入即筛选列表；列表里没有的包名点"安装"在线装
+        # 搜索/安装/筛选：输入即筛选文字；下拉按大小筛选；列表里没有的包名点"安装"在线装
         h = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         self.e_pkg = Gtk.Entry()
-        self.e_pkg.set_placeholder_text("🔍 搜索已装包，或输入新包名点安装")
+        self.e_pkg.set_placeholder_text("搜索已装包 / 输入包名安装")
         self.e_pkg.set_size_request(-1, 56)
         self.e_pkg.connect("changed", self.on_search)
         h.pack_start(self.e_pkg, True, True, 0)
+        self.size_filter = 0  # KB 阈值，0 = 全部
+        self.cmb_filter = Gtk.ComboBoxText()
+        for label in ("全部", "≥1MB", "≥10MB", "≥50MB"):
+            self.cmb_filter.append_text(label)
+        self.cmb_filter.set_active(0)
+        self.cmb_filter.connect("changed", self.on_size_filter)
+        self.cmb_filter.set_size_request(150, 56)
+        h.pack_start(self.cmb_filter, False, False, 0)
         self.b_inst = Gtk.Button(label="安装")
         self.b_inst.connect("clicked", self.on_install)
-        self.b_inst.set_size_request(130, 56)
+        self.b_inst.set_size_request(110, 56)
         h.pack_start(self.b_inst, False, False, 0)
         v.pack_start(h, False, False, 0)
 
-        # 已安装列表：支持点列头排序、实时筛选
+        # 已安装列表：store(可排序) → filter(筛选) → sort(转发排序给视图)
+        # 注意：TreeModelFilter 本身不可排序，必须加 TreeModelSort 层，列头点击才生效
         self.store = Gtk.ListStore(str, str, int, str)  # 包名, 版本, 大小KB, 大小显示
         self.store.set_sort_column_id(0, Gtk.SortType.ASCENDING)
         self.filter = self.store.filter_new()
         self.filter.set_visible_func(self.apps_visible)
-        tv = Gtk.TreeView(model=self.filter)
+        self.sortmod = Gtk.TreeModelSort(model=self.filter)
+        tv = Gtk.TreeView(model=self.sortmod)
         tv.set_rules_hint(True)
-        col_name = Gtk.TreeViewColumn("包名", Gtk.CellRendererText(), text=0)
+        rend_name = Gtk.CellRendererText()
+        rend_name.set_property("ellipsize", 3)  # END，长包名省略不撑爆
+        col_name = Gtk.TreeViewColumn("包名", rend_name, text=0)
         col_name.set_sort_column_id(0)
         col_name.set_resizable(True)
         col_name.set_min_width(180)
+        col_name.set_expand(True)
         col_ver = Gtk.TreeViewColumn("版本", Gtk.CellRendererText(), text=1)
         col_ver.set_sort_column_id(1)
-        col_size = Gtk.TreeViewColumn("大小", Gtk.CellRendererText(), text=3)
+        col_ver.set_min_width(130)
+        col_size = Gtk.TreeViewColumn("大小", Gtk.CellRendererText(text=3), xalign=1.0)
         col_size.set_sort_column_id(2)
+        col_size.set_min_width(110)
         for c in (col_name, col_ver, col_size):
             tv.append_column(c)
+        self.col_name, self.col_ver, self.col_size = col_name, col_ver, col_size
         sw = Gtk.ScrolledWindow()
         sw.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         sw.add(tv)
@@ -344,15 +360,26 @@ class App(Gtk.Window):
             self.msg(text)
 
     def apps_visible(self, model, it, data):
+        if self.size_filter and model.get_value(it, 2) < self.size_filter:
+            return False
         if not self.search_text:
             return True
         return self.search_text in model.get_value(it, 0).lower()
 
+    def on_size_filter(self, combo):
+        self.size_filter = (0, 1024, 10240, 51200)[combo.get_active()]
+        self.filter.refilter()
+        self.update_count()
+
     def on_search(self, e):
         self.search_text = e.get_text().strip().lower()
         self.filter.refilter()
+        self.update_count()
+
+    def update_count(self):
         n = len(list(self.filter))
-        self.lbl_count.set_label("匹配 %d 个包" % n if self.search_text else "共 %d 个已安装包" % n)
+        self.lbl_count.set_label("匹配 %d 个包" % n if (self.search_text or self.size_filter)
+                                 else "共 %d 个已安装包" % n)
 
     def load_apps(self):
         r = api("/apps")
@@ -362,8 +389,7 @@ class App(Gtk.Window):
             for a in apps:
                 self.store.append([a["name"], a["version"], int(a.get("size", 0) or 0),
                                    human_size(a.get("size", 0))])
-            total = len(list(self.filter))
-            self.lbl_count.set_label("共 %d 个已安装包" % total)
+            self.update_count()
         GLib.idle_add(fill)
 
     def log(self, text):
@@ -429,23 +455,40 @@ class App(Gtk.Window):
         title = Gtk.Label(label="<b>软件源地址（继承系统原有配置）</b>")
         title.set_use_markup(True)
         v.pack_start(title, False, False, 0)
+
+        # 源文件列表：占约 1/3 高度，内容列自适应宽度+省略号
         self.src_store = Gtk.ListStore(str, str)
         tv = Gtk.TreeView(model=self.src_store)
-        for i, col in enumerate(("文件", "内容")):
-            tv.append_column(Gtk.TreeViewColumn(col, Gtk.CellRendererText(), text=i))
+        tv.set_rules_hint(True)
+        rend_f = Gtk.CellRendererText()
+        rend_f.set_property("ellipsize", 3)
+        col_f = Gtk.TreeViewColumn("文件", rend_f, text=0)
+        col_f.set_min_width(200)
+        rend_c = Gtk.CellRendererText()
+        rend_c.set_property("ellipsize", 3)
+        col_c = Gtk.TreeViewColumn("内容", rend_c, text=1)
+        col_c.set_expand(True)
+        tv.append_column(col_f)
+        tv.append_column(col_c)
         sw = Gtk.ScrolledWindow()
         sw.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         sw.add(tv)
-        sw.set_min_content_height(140)
-        v.pack_start(sw, False, False, 0)
+        sw.set_vexpand(True)
+        v.pack_start(sw, True, True, 0)
         self.src_sel = tv.get_selection()
 
+        self.lbl_src = Gtk.Label(label="点击上方文件查看/编辑内容", xalign=0)
+        v.pack_start(self.lbl_src, False, False, 0)
+
+        # 编辑区：占剩余约一半高度
         self.e_src = Gtk.TextView()
-        self.e_src.set_size_request(-1, 180)
+        self.e_src.set_wrap_mode(Gtk.WrapMode.NONE)
         sw2 = Gtk.ScrolledWindow()
         sw2.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         sw2.add(self.e_src)
-        v.pack_start(sw2, False, False, 0)
+        sw2.set_vexpand(True)
+        sw2.set_min_content_height(240)
+        v.pack_start(sw2, True, True, 0)
         self.src_buf = self.e_src.get_buffer()
         tv.get_selection().connect("changed", self.on_src_select)
 
@@ -454,6 +497,10 @@ class App(Gtk.Window):
         b_save.connect("clicked", self.on_src_save)
         b_save.set_size_request(-1, 64)
         h.pack_start(b_save, True, True, 0)
+        b_reload = Gtk.Button(label="刷新列表")
+        b_reload.connect("clicked", lambda w: threading.Thread(target=self.load_sources, daemon=True).start())
+        b_reload.set_size_request(-1, 64)
+        h.pack_start(b_reload, True, True, 0)
         v.pack_start(h, False, False, 0)
         self.tab(v, "软件源")
         threading.Thread(target=self.load_sources, daemon=True).start()
@@ -477,6 +524,7 @@ class App(Gtk.Window):
             if f["file"] == path:
                 self.src_buf.set_text(f["content"])
                 self._src_path = path
+                self.lbl_src.set_label("正在编辑: %s" % path)
                 break
 
     def on_src_save(self, w):
@@ -498,9 +546,25 @@ class App(Gtk.Window):
         return True
 
 
+def system_prefers_dark():
+    """跟随系统深色模式（GNOME/Phosh color-scheme）。"""
+    try:
+        r = subprocess.run(
+            ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
+            capture_output=True, text=True, timeout=5)
+        return "dark" in (r.stdout or "").lower()
+    except Exception:
+        return False
+
+
 def main():
+    # Phosh 后台缩略图/任务列表按 app_id 匹配 .desktop，默认是 gui.py 所以显示 ?
+    GLib.set_prgname("mido-control")
+    GLib.set_application_name("mido 控制中心")
+    if system_prefers_dark():
+        Gtk.Settings.get_default().set_property(
+            "gtk-application-prefer-dark-theme", True)
     css = b"""
-    window { background-color: #f6f6f6; }
     .big { font-size: 42px; }
     button { font-size: 19px; min-height: 56px; }
     entry { font-size: 18px; }
