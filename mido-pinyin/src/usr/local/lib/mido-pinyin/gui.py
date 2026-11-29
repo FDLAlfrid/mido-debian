@@ -8,7 +8,7 @@
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib
-import json, os
+import json, os, signal
 import subprocess, time
 import pinyin_core
 
@@ -17,6 +17,38 @@ ENGINE = pinyin_core.PinyinEngine()
 
 PAGE = 24          # 每页候选数
 COLS = 6           # 网格列数（触屏大按钮）
+
+# 剪贴板持有守护：Wayland 下源进程退出=剪贴板丢失，
+# 复制时启动一个独立小进程持有内容，主程序可安全退出。
+SHARE = os.path.expanduser("~/.local/share/mido-pinyin")
+HOLDER_TXT = os.path.join(SHARE, "clipboard.txt")
+HOLDER_PID = os.path.join(SHARE, "clipboard-holder.pid")
+
+
+def own_clipboard(text):
+    """设置剪贴板，并交给常驻守护进程持有，避免退出后内容消失。"""
+    Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(text, -1)
+    try:
+        os.makedirs(SHARE, exist_ok=True)
+        # 结束上一个守护进程，避免多个进程同时抢剪贴板
+        try:
+            with open(HOLDER_PID) as f:
+                old = int(f.read().strip())
+            os.kill(old, signal.SIGTERM)
+        except Exception:
+            pass
+        with open(HOLDER_TXT, "w", encoding="utf-8") as f:
+            f.write(text)
+        devnull = open(os.devnull, "wb")
+        p = subprocess.Popen(
+            ["/usr/bin/python3", os.path.join(LIB, "clipboard_holder.py"), HOLDER_TXT],
+            stdin=devnull, stdout=devnull, stderr=devnull, start_new_session=True)
+        devnull.close()
+        with open(HOLDER_PID, "w") as f:
+            f.write(str(p.pid))
+    except Exception:
+        # 守护失败也不影响本进程内的复制
+        pass
 
 
 class App(Gtk.Window):
@@ -158,12 +190,18 @@ class App(Gtk.Window):
         text = self.result.get_text()
         if not text:
             return
-        Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(text, -1)
+        own_clipboard(text)
         self.info.set_label("已复制：%s（到目标 App 长按粘贴）" % text[:20])
 
     def on_copy_exit(self, w):
         self.on_copy(w)
+        # 给守护进程 0.4 秒接管剪贴板，再退出主程序
+        GLib.timeout_add(400, self._quit)
+        return True
+
+    def _quit(self):
         Gtk.main_quit()
+        return False
 
 
 def _dark():
