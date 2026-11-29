@@ -1,2 +1,6 @@
 #!/bin/sh
-exec /usr/bin/python3 /usr/local/lib/mido-github/gui.py
+# mido-github 0.1.2 - 纯 GTK，不调用外部浏览器
+LOG="$HOME/.local/share/mido-github/start.log"
+mkdir -p "$(dirname "$LOG")"
+echo "=== start 0.1.2 $(date) ===" >> "$LOG"
+exec /usr/bin/python3 /usr/local/lib/mido-github/gui.py "$@" >> "$LOG" 2>&1

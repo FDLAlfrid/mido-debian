@@ -104,10 +104,9 @@ def human_size(n):
 
 
 def open_url(url):
-    try:
-        subprocess.Popen(["xdg-open", url])
-    except Exception:
-        pass
+    """不调用外部浏览器：把地址复制到剪贴板，避免拉起 Firefox 等应用。"""
+    ok = copy_text(url)
+    return ok
 
 
 def copy_text(text):
@@ -426,7 +425,8 @@ class App(Gtk.Window):
 
     def on_open_web(self, w):
         if self.need_repo():
-            open_url("https://github.com/" + self.cur_repo)
+            ok = open_url("https://github.com/" + self.cur_repo)
+            self.msg("地址已复制，可在浏览器粘贴" if ok else "复制失败")
 
     def on_copy_url(self, w):
         if self.need_repo():
@@ -479,8 +479,9 @@ class App(Gtk.Window):
         sw.set_vexpand(True)
         v.pack_start(sw, True, True, 0)
         hb = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        b1 = Gtk.Button(label="打开下载目录")
-        b1.connect("clicked", lambda w: subprocess.Popen(["xdg-open", CONF.get("download_dir", "~")]))
+        b1 = Gtk.Button(label="复制下载路径")
+        b1.connect("clicked", lambda w: self.msg(
+            "路径已复制" if copy_text(CONF.get("download_dir", "~")) else "复制失败"))
         b2 = Gtk.Button(label="清除已完成")
         b2.connect("clicked", lambda w: [self.dstore.remove(it) for it in
                    [r.iter for r in self.dstore if str(r[1]).startswith(("完成", "失败"))]])

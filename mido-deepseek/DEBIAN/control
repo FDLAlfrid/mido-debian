@@ -1,10 +1,10 @@
 Package: mido-deepseek
-Version: 0.2.0
+Version: 0.3.0
 Section: web
 Priority: optional
 Architecture: all
-Depends: firefox-esr
+Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1
 Maintainer: Alfrid <alfrid@qq.com>
-Description: mido touch DeepSeek web client
- Dedicated Firefox ESR app window for chat.deepseek.com. Keeps login in an
- independent profile and avoids WebKitGTK transparency on Adreno GPUs.
+Description: mido touch DeepSeek client
+ Embedded WebKitGTK window for chat.deepseek.com. No external browser needed;
+ login is persisted locally in an independent profile.

@@ -1,8 +1,3 @@
 #!/bin/sh
-# mido-deepseek 0.2.0
-# 放弃 WebKitGTK：Adreno 506 上透明空白无解，改用已装的 Firefox ESR
-# 独立窗口模式（--app），界面就是 DeepSeek 网页，登录态存在独立 profile。
-PROFILE="$HOME/.mozilla/firefox/mido-deepseek"
-mkdir -p "$PROFILE"
-exec /usr/bin/firefox-esr -no-remote -profile "$PROFILE" \
-    --app=https://chat.deepseek.com/ "$@"
+# mido-deepseek 0.3.0 - 内嵌 WebKit，不依赖外部浏览器
+exec /usr/bin/python3 /usr/local/lib/mido-deepseek/gui.py "$@"

@@ -1,0 +1,157 @@
+#!/usr/bin/python3
+# -*- coding: utf-8 -*-
+"""mido-deepseek - DeepSeek 内嵌客户端 (WebKitGTK, GTK3 触屏)
+
+不依赖任何外部浏览器。WebKit 渲染控件嵌在自己的窗口里。
+登录态独立持久化到 ~/.local/share/mido-deepseek。
+0.3.0: 修复 realize 前 maximize 导致的透明空白；加入启动日志。
+"""
+import os, sys, traceback
+
+LOG = os.path.expanduser("~/.local/share/mido-deepseek/start.log")
+os.makedirs(os.path.dirname(LOG), exist_ok=True)
+
+
+def log(msg):
+    try:
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write("%s %s\n" % (msg, ""))
+    except Exception:
+        pass
+
+
+log("=== start 0.3.0 ===")
+# Adreno 506 上 DMABUF 渲染可能透明：软件渲染回退，导入 GTK 之前设置
+os.environ.setdefault("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
+os.environ.setdefault("WEBKIT_DISABLE_COMPOSITING_MODE", "1")
+os.environ.setdefault("GSK_RENDERER", "cairo")
+
+try:
+    import gi
+    gi.require_version("Gtk", "3.0")
+    gi.require_version("WebKit2", "4.1")
+    from gi.repository import Gtk, GLib, WebKit2, Gdk
+    log("imports ok")
+except Exception:
+    log("IMPORT FAIL:\n" + traceback.format_exc())
+    raise
+
+HOME = "https://chat.deepseek.com/"
+UA = ("Mozilla/5.0 (Linux; Android 13; Pixel 5) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36")
+STORAGE = os.path.expanduser("~/.local/share/mido-deepseek/webdata")
+os.makedirs(STORAGE, exist_ok=True)
+
+
+class App(Gtk.Window):
+    def __init__(self):
+        Gtk.Window.__init__(self, title="DeepSeek")
+        GLib.set_prgname("mido-deepseek")
+        GLib.set_application_name("DeepSeek")
+        self.set_default_size(720, 1280)
+        self.set_border_width(0)
+        log("window created")
+
+        mgr = WebKit2.WebsiteDataManager(persistent_storage_path=STORAGE)
+        ctx = WebKit2.WebContext.new_with_website_data_manager(mgr)
+        self.view = WebKit2.WebView.new_with_context(ctx)
+        st = self.view.get_settings()
+        st.set_user_agent(UA)
+        st.set_enable_smooth_scrolling(True)
+        st.set_enable_javascript(True)
+        self.view.set_zoom_level(1.15)
+        self.view.connect("load-changed", self.on_load)
+        self.view.connect("create", self.on_create)
+        log("webview created")
+
+        hb = Gtk.HeaderBar()
+        hb.set_show_close_button(True)
+        hb.set_title("DeepSeek")
+        for icon, tip, fn in (
+                ("go-previous-symbolic", "后退", lambda b: self.view.go_back()),
+                ("go-next-symbolic", "前进", lambda b: self.view.go_forward()),
+                ("view-refresh-symbolic", "刷新", lambda b: self.view.reload())):
+            b = Gtk.Button.new_from_icon_name(icon, Gtk.IconSize.LARGE_TOOLBAR)
+            b.set_tooltip_text(tip)
+            b.connect("clicked", fn)
+            hb.pack_start(b)
+        for label, fn in (("首页/登录", lambda b: self.view.load_uri(HOME)),
+                          ("新对话", self.new_chat)):
+            b = Gtk.Button(label=label)
+            b.set_size_request(-1, 52)
+            b.connect("clicked", fn)
+            hb.pack_end(b)
+        self.set_titlebar(hb)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        box.pack_start(self.view, True, True, 0)
+        self.status = Gtk.Label(label="正在打开 DeepSeek ...", xalign=0)
+        self.status.set_size_request(-1, 34)
+        box.pack_start(self.status, False, False, 0)
+        self.add(box)
+        self.view.load_uri(HOME)
+        self.connect("delete-event", Gtk.main_quit)
+        log("ui assembled, load_uri called")
+
+    def on_load(self, view, event):
+        if event == WebKit2.LoadEvent.STARTED:
+            self.status.set_label("正在加载 ...")
+            log("load STARTED")
+        elif event == WebKit2.LoadEvent.FINISHED:
+            self.status.set_label("已就绪 · 登录状态保存在本机")
+            log("load FINISHED")
+        elif event == WebKit2.LoadEvent.FAILED:
+            self.status.set_label("加载失败 · 点刷新重试，或检查网络")
+            log("load FAILED")
+
+    def on_create(self, view, action):
+        log("popup window requested")
+        win = Gtk.Window(title="DeepSeek 登录")
+        win.set_default_size(520, 800)
+        w = WebKit2.WebView.new_with_related_view(view)
+        w.connect("create", self.on_create)
+        win.add(w)
+        action.activate_with_widget(w, 0)
+        win.show_all()
+        return True
+
+    def new_chat(self, b):
+        self.view.load_uri(HOME)
+
+
+def main():
+    if system_prefers_dark():
+        Gtk.Settings.get_default().set_property("gtk-application-prefer-dark-theme", True)
+    provider = Gtk.CssProvider()
+    provider.load_from_data(b"""
+        headerbar button { min-height: 48px; min-width: 48px; font-size: 16px; }
+        label { font-size: 15px; }
+    """)
+    Gtk.StyleContext.add_provider_for_screen(
+        Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    win = App()          # 保留对象引用，避免被 GC 回收
+    win.show_all()
+    log("show_all done")
+    # 不在 __init__ 里 maximize；窗口显示后再最大化，避免 realize 前绘制成透明
+    win.maximize()
+    log("maximize done, entering main loop")
+    Gtk.main()
+
+
+def system_prefers_dark():
+    try:
+        import subprocess
+        r = subprocess.run(
+            ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
+            capture_output=True, text=True, timeout=5)
+        return "dark" in (r.stdout or "").lower()
+    except Exception:
+        return False
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        log("FATAL:\n" + traceback.format_exc())
+        raise
