@@ -107,7 +107,7 @@ def get_status():
 
 
 def charge_loop():
-    """定期根据电量在快充/涓流之间切换，取代旧的 charge-smart 服务。"""
+    """定期根据电量在快充/涓流之间自动切换。"""
     last = None
     while True:
         try:
