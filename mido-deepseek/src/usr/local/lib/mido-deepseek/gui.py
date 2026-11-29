@@ -71,10 +71,19 @@ class App(Gtk.Window):
         st.set_user_agent(UA)
         st.set_enable_smooth_scrolling(True)
         st.set_enable_javascript(True)
+        st.set_enable_default_context_menu(True)
         self.view.set_zoom_level(1.15)
+        # 触屏下 WebView 默认可能拿不到键盘焦点，导致光标不出现、无法输入。
+        # 显式声明可聚焦，并在 realize / 页面加载完成后抓取焦点。
+        self.view.set_can_focus(True)
+        self.view.set_focus_on_map(True)
+        self.view.grab_focus()
+        self.view.connect("realize", lambda w: self._focus())
+        # 点任意位置先确保 WebView 有焦点，输入框光标才会出现
+        self.view.connect("button-press-event", self.on_button_press)
         self.view.connect("load-changed", self.on_load)
         self.view.connect("create", self.on_create)
-        log("webview created")
+        log("webview created, focus requested")
 
         hb = Gtk.HeaderBar()
         hb.set_show_close_button(True)
@@ -105,13 +114,26 @@ class App(Gtk.Window):
         self.connect("delete-event", Gtk.main_quit)
         log("ui assembled, load_uri called")
 
+    def _focus(self):
+        self.view.grab_focus()
+        log("focus grabbed: %s" % self.view.is_focus())
+
+    def on_button_press(self, view, event):
+        # 返回 False 让事件继续传给 WebKit 处理输入框，不拦截点击
+        if not view.is_focus():
+            view.grab_focus()
+            log("focus grabbed on button press")
+        return False
+
     def on_load(self, view, event):
         if event == WebKit2.LoadEvent.STARTED:
             self.status.set_label("正在加载 ...")
             log("load STARTED")
         elif event == WebKit2.LoadEvent.FINISHED:
-            self.status.set_label("已就绪 · 登录状态保存在本机")
+            self.status.set_label("已就绪 · 点输入框即可打字；登录状态保存在本机")
             log("load FINISHED")
+            # 页面重载后焦点会丢，延迟再抓一次
+            GLib.timeout_add(300, lambda: (self._focus(), False)[1])
         elif event == WebKit2.LoadEvent.FAILED:
             self.status.set_label("加载失败 · 点刷新重试，或检查网络")
             log("load FAILED")
@@ -122,6 +144,10 @@ class App(Gtk.Window):
         win.set_default_size(520, 800)
         w = WebKit2.WebView.new_with_related_view(view)
         w.connect("create", self.on_create)
+        w.set_can_focus(True)
+        w.set_focus_on_map(True)
+        w.connect("realize", lambda x: x.grab_focus())
+        w.connect("button-press-event", lambda x, e: (x.grab_focus(), False)[1])
         win.add(w)
         action.activate_with_widget(w, 0)
         win.show_all()

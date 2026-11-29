@@ -19,8 +19,40 @@ DEFAULT_CONF = {
     "download_dir": os.path.expanduser("~/Downloads"),
     "token": "",
     "favorites": [],
+    "mirror": "直连",          # 网络加速方式：直连 / 内置镜像 / 自定义
+    "mirror_custom": "",       # 自定义镜像前缀，如 https://gh-proxy.com/
+}
+# 内置公共加速前缀；只用于 raw 内容和文件下载，API 保持直连以保护 token。
+# 镜像可能失效，设置页可随时切换。
+MIRRORS = {
+    "直连": "",
+    "gh-proxy": "https://gh-proxy.com/",
+    "ghfast": "https://ghfast.top/",
+    "moeyy": "https://github.moeyy.xyz/",
 }
 UA = {"User-Agent": "mido-github/0.1", "Accept": "application/vnd.github+json"}
+
+
+def mirror_prefix():
+    name = CONF.get("mirror", "直连")
+    if name == "自定义":
+        p = CONF.get("mirror_custom", "").strip()
+    else:
+        p = MIRRORS.get(name, "")
+    return p.rstrip("/") + "/" if p else ""
+
+
+def accel_url(url):
+    """给 raw / codeload / release 下载加镜像前缀；API 与头像不受影响。"""
+    p = mirror_prefix()
+    if not p:
+        return url
+    if url.startswith(("https://raw.githubusercontent.com/",
+                       "https://codeload.github.com/",
+                       "https://github.com/",
+                       "https://objects.githubusercontent.com/")):
+        return p + url
+    return url
 
 
 def load_conf():
@@ -44,9 +76,11 @@ def save_conf(c):
 CONF = load_conf()
 
 
-def api_get(path, raw=False):
+def api_get(path, raw=False, timeout=12):
     """调用 GitHub API；返回 dict 或 (raw text, ...)。出错返回 {'error': ...}。"""
     url = path if path.startswith("http") else "https://api.github.com" + path
+    if raw:
+        url = accel_url(url)
     h = dict(UA)
     if CONF.get("token"):
         h["Authorization"] = "Bearer " + CONF["token"]
@@ -54,7 +88,7 @@ def api_get(path, raw=False):
         h["Accept"] = "application/octet-stream"
     try:
         req = urllib.request.Request(url, headers=h)
-        with urllib.request.urlopen(req, timeout=25) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             body = r.read().decode("utf-8", "replace")
             if raw:
                 return {"ok": True, "text": body}
@@ -293,37 +327,57 @@ class App(Gtk.Window):
         threading.Thread(target=self.repo_worker, args=(full_name,), daemon=True).start()
 
     def repo_worker(self, full_name):
-        r = api_get("/repos/" + full_name)
+        # 第一步：只取仓库基本信息，立刻切到详情页，不让用户干等
+        r = api_get("/repos/" + full_name, timeout=10)
         if r.get("error"):
             GLib.idle_add(self.msg, "读取失败: " + r["error"])
             return
         branch = r.get("default_branch", "master")
         avatar = (r.get("owner") or {}).get("avatar_url", "")
-        rel = api_get("/repos/" + full_name + "/releases?per_page=10")
-        releases = rel.get("data") if isinstance(rel, list) else []
-        if isinstance(rel, dict) and rel.get("error"):
-            releases = []
-        readme = api_get("https://raw.githubusercontent.com/%s/%s/README.md" %
-                         (full_name, branch))
-        text = readme.get("text", "") if readme.get("ok") else "（没有 README 或读取失败）"
-        GLib.idle_add(self.fill_detail, r, branch, avatar, releases, text)
+        GLib.idle_add(self.fill_detail, r, branch, avatar)
+        # 第二步 / 第三步：Release 与 README 各自独立加载，互不阻塞
+        threading.Thread(target=self.releases_worker, args=(full_name,), daemon=True).start()
+        threading.Thread(target=self.readme_worker, args=(full_name, branch), daemon=True).start()
 
-    def fill_detail(self, r, branch, avatar, releases, readme):
+    def releases_worker(self, full_name):
+        rel = api_get("/repos/" + full_name + "/releases?per_page=10", timeout=10)
+        # releases 接口直接返回数组；旧代码误用 rel.get("data") 抛异常，导致详情永远填不出
+        releases = rel if isinstance(rel, list) else []
+        GLib.idle_add(self.fill_releases, releases)
+
+    def readme_worker(self, full_name, branch):
+        readme = api_get("https://raw.githubusercontent.com/%s/%s/README.md" %
+                         (full_name, branch), raw=True, timeout=12)
+        text = readme.get("text", "") if readme.get("ok") else "（没有 README 或读取失败，可换加速方式重试）"
+        GLib.idle_add(self.fill_readme, text)
+
+    def fill_detail(self, r, branch, avatar):
         self.cur_repo = r.get("full_name", "")
         self.cur_branch = branch
         self.lbl_repo.set_markup("<b>%s</b>\n%s" %
                                  (self.cur_repo, r.get("description") or ""))
         self.lbl_meta.set_label("星 %s · 语言 %s · 分支 %s" %
                                 (r.get("stargazers_count", 0), r.get("language") or "-", branch))
+        self.buf.set_text("正在读取 README ...")
         self.load_avatar(avatar)
+        self.notebook.set_current_page(1)
+        self.msg("已载入 " + self.cur_repo + "，正在读取 Release / README")
+
+    def fill_releases(self, releases):
+        if not getattr(self, "cur_repo", ""):
+            return
         self.rstore.clear()
         for rel in releases:
             for a in rel.get("assets", []):
                 self.rstore.append([a.get("name", ""), human_size(a.get("size", 0)),
                                     a.get("browser_download_url", "")])
-        self.buf.set_text(readme[:200000])
-        self.notebook.set_current_page(1)
-        self.msg("已载入 " + self.cur_repo)
+        if releases:
+            self.msg("已载入 %d 个 Release" % len(releases))
+
+    def fill_readme(self, text):
+        if not getattr(self, "cur_repo", ""):
+            return
+        self.buf.set_text(text[:200000])
 
     def load_avatar(self, url):
         if not url:
@@ -338,8 +392,9 @@ class App(Gtk.Window):
                 if os.path.exists(path):
                     data = open(path, "rb").read()
                 else:
-                    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "mido-github"}),
-                                                timeout=15) as f:
+                    with urllib.request.urlopen(urllib.request.Request(
+                            accel_url(url), headers={"User-Agent": "mido-github"}),
+                            timeout=10) as f:
                         data = f.read()
                     open(path, "wb").write(data)
                 loader = GdkPixbuf.PixbufLoader.new()
@@ -414,7 +469,7 @@ class App(Gtk.Window):
     def on_zip(self, w):
         if not self.need_repo():
             return
-        url = "https://github.com/%s/archive/refs/heads/%s.zip" % (self.cur_repo, self.cur_branch)
+        url = "https://codeload.github.com/%s/zip/refs/heads/%s" % (self.cur_repo, self.cur_branch)
         name = self.cur_repo.replace("/", "-") + "-" + self.cur_branch + ".zip"
         self.add_download(name, url)
 
@@ -528,7 +583,7 @@ class App(Gtk.Window):
             h = {"User-Agent": "mido-github/0.1"}
             if CONF.get("token"):
                 h["Authorization"] = "Bearer " + CONF["token"]
-            req = urllib.request.Request(url, headers=h)
+            req = urllib.request.Request(accel_url(url), headers=h)
             with urllib.request.urlopen(req, timeout=30) as r, open(tmp, "wb") as f:
                 total = int(r.headers.get("Content-Length", 0))
                 got = 0
@@ -573,6 +628,29 @@ class App(Gtk.Window):
         v.pack_start(b, False, False, 0)
         v.pack_start(Gtk.Label(label="token 只保存在本机 ~/.config/mido-github/config.json",
                                xalign=0), False, False, 0)
+
+        # 网络加速：只对 README / 镜像 / 下载生效，API 始终直连保护 token
+        v.pack_start(Gtk.Label(label="<b>网络加速</b>（raw 文件与下载；API 始终直连）",
+                               use_markup=True, xalign=0), False, False, 0)
+        self.cmb_mirror = Gtk.ComboBoxText()
+        for name in list(MIRRORS.keys()) + ["自定义"]:
+            self.cmb_mirror.append_text(name)
+        cur = CONF.get("mirror", "直连")
+        idx = list(MIRRORS.keys()) + ["自定义"]
+        self.cmb_mirror.set_active(idx.index(cur) if cur in idx else 0)
+        self.cmb_mirror.set_size_request(-1, 52)
+        self.cmb_mirror.connect("changed", self.on_save_mirror)
+        v.pack_start(self.cmb_mirror, False, False, 0)
+        self.e_mirror = Gtk.Entry(text=CONF.get("mirror_custom", ""))
+        self.e_mirror.set_placeholder_text("自定义前缀，如 https://gh-proxy.com/")
+        self.e_mirror.set_size_request(-1, 52)
+        v.pack_start(self.e_mirror, False, False, 0)
+        bb = Gtk.Button(label="保存自定义加速地址")
+        bb.connect("clicked", self.on_save_mirror)
+        bb.set_size_request(-1, 60)
+        v.pack_start(bb, False, False, 0)
+        v.pack_start(Gtk.Label(label="镜像可能失效，切换后重新进详情即可生效。",
+                               xalign=0, wrap=True), False, False, 0)
         self.tab(v, "设置")
 
     def on_save_token(self, w):
@@ -580,8 +658,28 @@ class App(Gtk.Window):
         save_conf(CONF)
         self.msg("token 已保存" if CONF["token"] else "token 已清空")
 
+    def on_save_mirror(self, w):
+        name = self.cmb_mirror.get_active_text() or "直连"
+        CONF["mirror"] = name
+        CONF["mirror_custom"] = self.e_mirror.get_text().strip()
+        save_conf(CONF)
+        self.msg("加速方式: " + name + ("（下次进详情生效）" if name != "直连" else ""))
+
+
+def system_prefers_dark():
+    import subprocess
+    try:
+        r = subprocess.run(
+            ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
+            capture_output=True, text=True, timeout=5)
+        return "dark" in (r.stdout or "").lower()
+    except Exception:
+        return False
+
 
 def main():
+    if system_prefers_dark():
+        Gtk.Settings.get_default().set_property("gtk-application-prefer-dark-theme", True)
     provider = Gtk.CssProvider()
     provider.load_from_data(b"""
         .repo { font-size: 22px; font-weight: bold; }
