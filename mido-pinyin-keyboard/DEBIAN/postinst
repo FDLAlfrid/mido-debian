@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+SRC=/usr/local/share/mido-pinyin/custom.yaml
+for home in /home/*; do
+    [ -d "$home" ] || continue
+    user=$(basename "$home")
+    d="$home/.local/share/squeekboard/keyboards"
+    mkdir -p "$d"
+    cp "$SRC" "$d/custom.yaml"
+    chown "$user:$user" "$d" "$d/custom.yaml" 2>/dev/null || true
+done
+echo "mido-pinyin-keyboard installed."
+echo "Switch input source to 'A user-defined custom layout' (custom) to use it."
+exit 0

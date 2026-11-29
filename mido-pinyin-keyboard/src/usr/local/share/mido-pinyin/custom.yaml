@@ -1,0 +1,4111 @@
+# 由 mido-pinyin 词库生成，放入 ~/.local/share/squeekboard/keyboards/custom.yaml
+---
+outlines:
+    default:       { width: 35.657, height: 52 }
+    change-view:   { width: 53.485, height: 52 }
+    spaceline:     { width: 142.63, height: 52 }
+    special:       { width: 44.571, height: 52 }
+    special-2:     { width: 53.485, height: 52 }
+    special-3:     { width: 62.399, height: 52 }
+
+views:
+    base:
+        - "k_a k_b k_c k_d k_e k_f k_g k_h k_j k_k"
+        - "k_l k_m k_n k_o k_p k_q k_r k_s k_t k_w"
+        - "k_x k_y k_z"
+        - "BackSpace words"
+        - "preferences space Return"
+    p_a:
+        - "s_a s_ai s_an s_ang s_ao"
+        - "BackSpace back"
+    p_b:
+        - "s_ba s_bai s_ban s_bang s_bao s_bei s_ben s_beng"
+        - "s_bi s_bian s_biao s_bie s_bin s_bing s_bo s_bu"
+        - "BackSpace back"
+    p_c:
+        - "s_ca s_cai s_can s_cang s_cao s_ce s_cen s_ceng"
+        - "s_cha s_chai s_chan s_chang s_chao s_che s_chen s_cheng"
+        - "s_chi s_chong s_chou s_chu s_chua s_chuai s_chuan s_chuang"
+        - "s_chui s_chun s_chuo s_ci s_cong s_cou s_cu s_cuan"
+        - "s_cui s_cun s_cuo"
+        - "BackSpace back"
+    p_d:
+        - "s_da s_dai s_dan s_dang s_dao s_de s_dei s_den"
+        - "s_deng s_di s_dia s_dian s_diao s_die s_ding s_diu"
+        - "s_dong s_dou s_du s_duan s_dui s_dun s_duo"
+        - "BackSpace back"
+    p_e:
+        - "s_e s_ei s_en s_eng s_er"
+        - "BackSpace back"
+    p_f:
+        - "s_fa s_fan s_fang s_fei s_fen s_feng s_fiao s_fo"
+        - "s_fou s_fu"
+        - "BackSpace back"
+    p_g:
+        - "s_ga s_gai s_gan s_gang s_gao s_ge s_gei s_gen"
+        - "s_geng s_gong s_gou s_gu s_gua s_guai s_guan s_guang"
+        - "s_gui s_gun s_guo"
+        - "BackSpace back"
+    p_h:
+        - "s_ha s_hai s_han s_hang s_hao s_he s_hei s_hen"
+        - "s_heng s_hm s_hng s_hong s_hou s_hu s_hua s_huai"
+        - "s_huan s_huang s_hui s_hun s_huo"
+        - "BackSpace back"
+    p_j:
+        - "s_ji s_jia s_jian s_jiang s_jiao s_jie s_jin s_jing"
+        - "s_jiong s_jiu s_ju s_juan s_jue s_jun"
+        - "BackSpace back"
+    p_k:
+        - "s_ka s_kai s_kan s_kang s_kao s_ke s_kei s_ken"
+        - "s_keng s_kong s_kou s_ku s_kua s_kuai s_kuan s_kuang"
+        - "s_kui s_kun s_kuo"
+        - "BackSpace back"
+    p_l:
+        - "s_la s_lai s_lan s_lang s_lao s_le s_lei s_len"
+        - "s_leng s_li s_lia s_lian s_liang s_liao s_lie s_lin"
+        - "s_ling s_liu s_lo s_long s_lou s_lu s_luan s_lun"
+        - "s_luo s_lv s_lve"
+        - "BackSpace back"
+    p_m:
+        - "s_ma s_mai s_man s_mang s_mao s_me s_mei s_men"
+        - "s_meng s_mi s_mian s_miao s_mie s_min s_ming s_miu"
+        - "s_mo s_mou s_mu"
+        - "BackSpace back"
+    p_n:
+        - "s_n s_na s_nai s_nan s_nang s_nao s_ne s_nei"
+        - "s_nen s_neng s_ng s_ni s_nian s_niang s_niao s_nie"
+        - "s_nin s_ning s_niu s_nong s_nou s_nu s_nuan s_nun"
+        - "s_nuo s_nv s_nve"
+        - "BackSpace back"
+    p_o:
+        - "s_o s_ou"
+        - "BackSpace back"
+    p_p:
+        - "s_pa s_pai s_pan s_pang s_pao s_pei s_pen s_peng"
+        - "s_pi s_pian s_piao s_pie s_pin s_ping s_po s_pou"
+        - "s_pu"
+        - "BackSpace back"
+    p_q:
+        - "s_qi s_qia s_qian s_qiang s_qiao s_qie s_qin s_qing"
+        - "s_qiong s_qiu s_qu s_quan s_que s_qun"
+        - "BackSpace back"
+    p_r:
+        - "s_ran s_rang s_rao s_re s_ren s_reng s_ri s_rong"
+        - "s_rou s_ru s_rua s_ruan s_rui s_run s_ruo"
+        - "BackSpace back"
+    p_s:
+        - "s_sa s_sai s_san s_sang s_sao s_se s_sen s_seng"
+        - "s_sha s_shai s_shan s_shang s_shao s_she s_shei s_shen"
+        - "s_sheng s_shi s_shou s_shu s_shua s_shuai s_shuan s_shuang"
+        - "s_shui s_shun s_shuo s_si s_song s_sou s_su s_suan"
+        - "s_sui s_sun s_suo"
+        - "BackSpace back"
+    p_t:
+        - "s_ta s_tai s_tan s_tang s_tao s_te s_tei s_teng"
+        - "s_ti s_tian s_tiao s_tie s_ting s_tong s_tou s_tu"
+        - "s_tuan s_tui s_tun s_tuo"
+        - "BackSpace back"
+    p_w:
+        - "s_wa s_wai s_wan s_wang s_wei s_wen s_weng s_wo"
+        - "s_wu"
+        - "BackSpace back"
+    p_x:
+        - "s_xi s_xia s_xian s_xiang s_xiao s_xie s_xin s_xing"
+        - "s_xiong s_xiu s_xu s_xuan s_xue s_xun"
+        - "BackSpace back"
+    p_y:
+        - "s_ya s_yan s_yang s_yao s_ye s_yi s_yin s_ying"
+        - "s_yo s_yong s_you s_yu s_yuan s_yue s_yun"
+        - "BackSpace back"
+    p_z:
+        - "s_za s_zai s_zan s_zang s_zao s_ze s_zei s_zen"
+        - "s_zeng s_zha s_zhai s_zhan s_zhang s_zhao s_zhe s_zhei"
+        - "s_zhen s_zheng s_zhi s_zhong s_zhou s_zhu s_zhua s_zhuai"
+        - "s_zhuan s_zhuang s_zhui s_zhun s_zhuo s_zi s_zong s_zou"
+        - "s_zu s_zuan s_zui s_zun s_zuo"
+        - "BackSpace back"
+    c_a:
+        - "阿 呵 腌 吖 啊 嗄 錒 锕"
+        - "BackSpace back_a"
+    c_ai:
+        - "奇 爱 挨 哀 呆 艾 碍 矮"
+        - "乃 癌 蔼 隘"
+        - "BackSpace back_a"
+    c_an:
+        - "干 安 广 厂 按 案 暗 盒"
+        - "岸 鞍 俺 犴"
+        - "BackSpace back_a"
+    c_ang:
+        - "仰 昂 盎 腌 卬 肮 岇 昻"
+        - "枊 醃 醠 骯"
+        - "BackSpace back_a"
+    c_ao:
+        - "棍 奥 傲 熬 凹 拗 聱 嗷"
+        - "敖 澳 骜 鳌"
+        - "BackSpace back_a"
+    c_ba:
+        - "把 八 巴 伯 拔 扒 罢 吧"
+        - "霸 耙 坝 跋"
+        - "BackSpace back_b"
+    c_bai:
+        - "白 百 派 排 败 伯 拜 柏"
+        - "扒 摆 擘 啡"
+        - "BackSpace back_b"
+    c_ban:
+        - "半 办 般 板 班 卑 辨 斑"
+        - "版 拌 伴 扮"
+        - "BackSpace back_b"
+    c_bang:
+        - "旁 榜 帮 蚌 棒 邦 磅 傍"
+        - "膀 梆 绑 彭"
+        - "BackSpace back_b"
+    c_bao:
+        - "保 报 包 薄 暴 炮 宝 剥"
+        - "抱 饱 刨 堡"
+        - "BackSpace back_b"
+    c_bei:
+        - "北 被 备 背 臂 拔 波 悲"
+        - "杯 卑 辈 倍"
+        - "BackSpace back_b"
+    c_ben:
+        - "体 本 奔 笨 贲 夯 畚 倴"
+        - "喯 坋 坌 夲"
+        - "BackSpace back_b"
+    c_beng:
+        - "平 旁 崩 榜 蚌 绷 蹦 傍"
+        - "迸 泵 镚 嘣"
+        - "BackSpace back_b"
+    c_bi:
+        - "比 被 必 服 佛 笔 臂 波"
+        - "闭 虑 肥 避"
+        - "BackSpace back_b"
+    c_bian:
+        - "变 边 便 封 编 辩 鞭 扁"
+        - "辨 遍 贬 辫"
+        - "BackSpace back_b"
+    c_biao:
+        - "表 标 漂 镳 嫖 膘 飙 苞"
+        - "骠 彪 杓 僄"
+        - "BackSpace back_b"
+    c_bie:
+        - "别 拔 秘 扒 蔽 撇 鳖 憋"
+        - "瘪 別 咇 彆"
+        - "BackSpace back_b"
+    c_bin:
+        - "份 宾 鬓 彬 槟 傧 滨 殡"
+        - "玢 缤 髌 儐"
+        - "BackSpace back_b"
+    c_bing:
+        - "平 并 兵 病 冰 屏 饼 秉"
+        - "拼 柄 丙 槟"
+        - "BackSpace back_b"
+    c_bo:
+        - "白 百 般 服 薄 暴 佛 跑"
+        - "伯 拔 波 博"
+        - "BackSpace back_b"
+    c_bu:
+        - "不 部 步 布 薄 补 附 卜"
+        - "簿 捕 堡 哺"
+        - "BackSpace back_b"
+    c_ca:
+        - "拆 擦 嚓 傪 囃 攃 磣 礤"
+        - "礸 蔡 遪"
+        - "BackSpace back_c"
+    c_cai:
+        - "采 才 财 菜 彩 材 裁 猜"
+        - "睬 踩 倸 採"
+        - "BackSpace back_c"
+    c_can:
+        - "参 餐 残 惨 蚕 惭 飡 骖"
+        - "粲 孱 掺 灿"
+        - "BackSpace back_c"
+    c_cang:
+        - "藏 苍 仓 臧 舱 伧 沧 仺"
+        - "倉 傖 凔 匨"
+        - "BackSpace back_c"
+    c_cao:
+        - "造 草 操 槽 嘈 澡 曹 漕"
+        - "傮 屮 嶆 愺"
+        - "BackSpace back_c"
+    c_ce:
+        - "测 侧 策 册 栅 赦 厕 恻"
+        - "側 冊 厠 墄"
+        - "BackSpace back_c"
+    c_cen:
+        - "参 岑 涔 參 嵾 梣 汵 硶"
+        - "穇 笒 篸"
+        - "BackSpace back_c"
+    c_ceng:
+        - "增 层 曾 僧 蹭 噌 層 嶒"
+        - "曽 橧 竲 繒"
+        - "BackSpace back_c"
+    c_cha:
+        - "接 土 查 差 察 茶 叉 插"
+        - "刹 捷 斜 喳"
+        - "BackSpace back_c"
+    c_chai:
+        - "查 差 拆 柴 钗 豺 侪 搓"
+        - "虿 儕 喍 囆"
+        - "BackSpace back_c"
+    c_chan:
+        - "产 单 禅 颤 兔 沾 蝉 苫"
+        - "厘 缠 谄 搀"
+        - "BackSpace back_c"
+    c_chang:
+        - "长 场 常 厂 肠 唱 尚 倡"
+        - "裳 昌 畅 尝"
+        - "BackSpace back_c"
+    c_chao:
+        - "朝 超 潮 巢 嘲 绰 吵 剿"
+        - "钞 抄 炒 焯"
+        - "BackSpace back_c"
+    c_che:
+        - "车 尺 池 拆 扯 宅 彻 掣"
+        - "撤 澈 坼 斥"
+        - "BackSpace back_c"
+    c_chen:
+        - "称 尘 沉 枕 填 臣 陈 堪"
+        - "晨 趁 辰 沈"
+        - "BackSpace back_c"
+    c_cheng:
+        - "成 程 称 乘 城 净 盛 承"
+        - "诚 棱 澄 逞"
+        - "BackSpace back_c"
+    c_chi:
+        - "提 治 她 离 持 尺 蛇 吃"
+        - "齿 移 喜 池"
+        - "BackSpace back_c"
+    c_chong:
+        - "重 种 冲 虫 涌 充 烛 宠"
+        - "崇 茧 僮 舂"
+        - "BackSpace back_c"
+    c_chou:
+        - "仇 臭 抽 愁 丑 筹 扭 绸"
+        - "酬 稠 雠 俦"
+        - "BackSpace back_c"
+    c_chu:
+        - "出 处 除 助 著 涂 楚 畜"
+        - "初 触 储 祝"
+        - "BackSpace back_c"
+    c_chua:
+        - "撮 欻 歘"
+        - "BackSpace back_c"
+    c_chuai:
+        - "揣 啜 搋 踹 啐 嘬 欼 腄"
+        - "膗 膪"
+        - "BackSpace back_c"
+    c_chuan:
+        - "传 穿 船 川 串 喘 椽 惴"
+        - "踹 遄 丳 傳"
+        - "BackSpace back_c"
+    c_chuang:
+        - "创 床 窗 闯 疮 葱 幢 舂"
+        - "怆 倉 傸 凔"
+        - "BackSpace back_c"
+    c_chui:
+        - "吹 椎 垂 炊 锤 捶 槌 惙"
+        - "搥 倕 圌 埀"
+        - "BackSpace back_c"
+    c_chun:
+        - "春 唇 纯 淳 醇 鹑 椿 沌"
+        - "楯 肫 莼 蠢"
+        - "BackSpace back_c"
+    c_chuo:
+        - "绰 促 啜 斫 踔 辍 簇 吷"
+        - "踱 躇 惙 淖"
+        - "BackSpace back_c"
+    c_ci:
+        - "此 次 差 词 刺 辞 司 柴"
+        - "伺 磁 慈 措"
+        - "BackSpace back_c"
+    c_cong:
+        - "从 窗 聪 丛 葱 匆 怱 枞"
+        - "偬 叢 囪 囱"
+        - "BackSpace back_c"
+    c_cou:
+        - "族 趣 奏 凑 簇 辏 揍 楱"
+        - "湊 腠 蔟 藪"
+        - "BackSpace back_c"
+    c_cu:
+        - "且 趣 卒 粗 戚 醋 促 簇"
+        - "蹙 蹴 猝 踧"
+        - "BackSpace back_c"
+    c_cuan:
+        - "攒 窜 爨 窾 撺 蹿 汆 篡"
+        - "僔 巑 攛 攢"
+        - "BackSpace back_c"
+    c_cui:
+        - "体 衰 察 卒 洒 摧 翠 催"
+        - "脆 榱 瘁 淬"
+        - "BackSpace back_c"
+    c_cun:
+        - "存 寸 村 忖 浚 皴 侟 刌"
+        - "吋 墫 拵 洊"
+        - "BackSpace back_c"
+    c_cuo:
+        - "最 差 错 摧 撮 措 昔 厝"
+        - "磋 挫 搓 剉"
+        - "BackSpace back_c"
+    c_da:
+        - "大 打 达 胆 答 搭 迭 塔"
+        - "沓 塌 嗒 瘩"
+        - "BackSpace back_d"
+    c_dai:
+        - "大 代 带 待 毒 戴 袋 呆"
+        - "歹 隶 逮 贷"
+        - "BackSpace back_d"
+    c_dan:
+        - "石 单 但 弹 胆 担 淡 丹"
+        - "旦 蛋 诞 惮"
+        - "BackSpace back_d"
+    c_dang:
+        - "当 党 荡 挡 档 铛 宕 谠"
+        - "愓 菪 偒 儅"
+        - "BackSpace back_d"
+    c_dao:
+        - "道 到 受 导 倒 刀 敦 蹈"
+        - "盗 叨 岛 陶"
+        - "BackSpace back_d"
+    c_de:
+        - "地 得 的 底 德 登 陟 嘚"
+        - "徳 恴 悳 惪"
+        - "BackSpace back_d"
+    c_dei:
+        - "得 嘚"
+        - "BackSpace back_d"
+    c_den:
+        - "扥 扽"
+        - "BackSpace back_d"
+    c_deng:
+        - "等 灯 登 澄 瞪 凳 橙 噔"
+        - "簦 蹬 邓 镫"
+        - "BackSpace back_d"
+    c_di:
+        - "地 的 提 第 低 底 弟 敌"
+        - "逐 抵 滴 砥"
+        - "BackSpace back_d"
+    c_dia:
+        - "嗲"
+        - "BackSpace back_d"
+    c_dian:
+        - "电 点 颠 典 店 沾 垫 拈"
+        - "殿 甸 佃 掂"
+        - "BackSpace back_d"
+    c_diao:
+        - "调 跳 刀 挑 鸟 雕 吊 敦"
+        - "刁 掉 钓 稠"
+        - "BackSpace back_d"
+    c_die:
+        - "至 叠 迭 跌 涉 佚 蝶 喋"
+        - "哆 踢 泆 渫"
+        - "BackSpace back_d"
+    c_ding:
+        - "定 丁 灯 鼎 钉 顶 订 酊"
+        - "叮 锭 啶 奠"
+        - "BackSpace back_d"
+    c_diu:
+        - "丢 丟 銩 铥 颩"
+        - "BackSpace back_d"
+    c_dong:
+        - "动 东 洞 冬 冻 懂 栋 筒"
+        - "桐 董 恫 侗"
+        - "BackSpace back_d"
+    c_dou:
+        - "都 斗 投 读 豆 逾 抖 逗"
+        - "兜 痘 窦 陡"
+        - "BackSpace back_d"
+    c_du:
+        - "度 都 土 毒 读 独 肚 宅"
+        - "睹 顿 笃 杜"
+        - "BackSpace back_d"
+    c_duan:
+        - "断 段 短 端 锻 椴 缎 踹"
+        - "偳 剬 塅 媏"
+        - "BackSpace back_d"
+    c_dui:
+        - "对 队 追 敦 兑 堆 槌 憝"
+        - "搥 碓 兊 兌"
+        - "BackSpace back_d"
+    c_dun:
+        - "敦 遁 顿 钝 盾 俊 囤 盹"
+        - "豚 墩 沌 忳"
+        - "BackSpace back_d"
+    c_duo:
+        - "度 多 夺 杂 堕 兑 揣 垛"
+        - "掇 舵 躲 咄"
+        - "BackSpace back_d"
+    c_e:
+        - "恶 阿 额 蛾 鹅 饿 歹 扼"
+        - "蛤 讹 邑 叱"
+        - "BackSpace back_e"
+    c_ei:
+        - "欸 誒 诶"
+        - "BackSpace back_e"
+    c_en:
+        - "恩 摁 奀 峎 煾 蒽 饐"
+        - "BackSpace back_e"
+    c_eng:
+        - "鞥"
+        - "BackSpace back_e"
+    c_er:
+        - "而 儿 二 耳 尔 迩 濡 贰"
+        - "饵 珥 佴 侕"
+        - "BackSpace back_e"
+    c_fa:
+        - "发 法 拔 罚 伐 乏 泛 筏"
+        - "阀 佱 傠 垡"
+        - "BackSpace back_f"
+    c_fan:
+        - "反 繁 翻 饭 犯 返 凡 番"
+        - "烦 贩 泛 范"
+        - "BackSpace back_f"
+    c_fang:
+        - "方 放 防 房 坊 访 芳 仿"
+        - "纺 妨 彷 枋"
+        - "BackSpace back_f"
+    c_fei:
+        - "非 飞 费 肥 废 拂 肺 菲"
+        - "匪 沸 妃 斐"
+        - "BackSpace back_f"
+    c_fen:
+        - "分 奔 粉 份 奋 焚 纷 愤"
+        - "匪 粪 扮 忿"
+        - "BackSpace back_f"
+    c_feng:
+        - "风 方 凤 缝 封 逢 蜂 丰"
+        - "奉 锋 蚌 冯"
+        - "BackSpace back_f"
+    c_fiao:
+        - "覅"
+        - "BackSpace back_f"
+    c_fo:
+        - "佛 仏 仸 坲 梻"
+        - "BackSpace back_f"
+    c_fou:
+        - "不 否 炰 缶 垺 妚 殕 紑"
+        - "缹 缻 芣 衃"
+        - "BackSpace back_f"
+    c_fu:
+        - "不 还 复 市 包 府 服 夫"
+        - "佛 父 负 附"
+        - "BackSpace back_f"
+    c_ga:
+        - "夹 嘎 胳 轧 伽 咖 呷 噶"
+        - "尕 尬 魀 嘠"
+        - "BackSpace back_g"
+    c_gai:
+        - "改 该 盖 核 芥 概 汽 咳"
+        - "骸 溉 钙 赅"
+        - "BackSpace back_g"
+    c_gan:
+        - "个 干 感 汗 甘 肝 奸 敢"
+        - "杆 赶 竿 乾"
+        - "BackSpace back_g"
+    c_gang:
+        - "钢 港 刚 纲 杠 抗 岗 扛"
+        - "亢 缸 冈 罡"
+        - "BackSpace back_g"
+    c_gao:
+        - "高 膏 告 浩 稿 糕 咎 羔"
+        - "槁 镐 搞 皋"
+        - "BackSpace back_g"
+    c_ge:
+        - "可 合 个 各 革 格 假 盖"
+        - "歌 戈 割 隔"
+        - "BackSpace back_g"
+    c_gei:
+        - "给 給"
+        - "BackSpace back_g"
+    c_gen:
+        - "根 跟 痕 亘 哏 亙 揯 搄"
+        - "艮 茛"
+        - "BackSpace back_g"
+    c_geng:
+        - "更 硬 颈 耕 梗 羹 亢 亘"
+        - "鲠 庚 哽 埂"
+        - "BackSpace back_g"
+    c_gong:
+        - "工 公 共 红 功 供 宫 攻"
+        - "弓 躬 杠 拱"
+        - "BackSpace back_g"
+    c_gou:
+        - "构 句 狗 拘 勾 苟 钩 垢"
+        - "沟 够 购 枸"
+        - "BackSpace back_g"
+    c_gu:
+        - "家 角 骨 古 苦 鼓 顾 故"
+        - "谷 告 孤 枯"
+        - "BackSpace back_g"
+    c_gua:
+        - "舌 寡 挂 瓜 括 呱 刮 褂"
+        - "卦 惴 剐 咶"
+        - "BackSpace back_g"
+    c_guai:
+        - "怪 乖 拐 掴 叏 噲 夬 恠"
+        - "摑 枴 柺 箉"
+        - "BackSpace back_g"
+    c_guan:
+        - "关 管 果 观 冠 官 贯 矜"
+        - "灌 馆 罐 纶"
+        - "BackSpace back_g"
+    c_guang:
+        - "光 广 横 潢 恍 咣 桄 胱"
+        - "侊 俇 僙 垙"
+        - "BackSpace back_g"
+    c_gui:
+        - "规 归 鬼 贵 龟 柜 轨 桂"
+        - "概 圭 诡 匮"
+        - "BackSpace back_g"
+    c_gun:
+        - "卷 混 棍 滚 辊 磙 丨 惃"
+        - "渾 滾 琯 璭"
+        - "BackSpace back_g"
+    c_guo:
+        - "过 国 活 果 划 锅 涡 郭"
+        - "掴 裹 虢 唬"
+        - "BackSpace back_g"
+    c_ha:
+        - "哈 呵 蛤 虾 吓 奤 獬 蝦"
+        - "鉿 铪"
+        - "BackSpace back_h"
+    c_hai:
+        - "还 海 害 孩 咳 骇 骸 亥"
+        - "嗨 氦 猲 侅"
+        - "BackSpace back_h"
+    c_han:
+        - "感 厂 汗 寒 含 甘 汉 函"
+        - "旱 喊 旰 颔"
+        - "BackSpace back_h"
+    c_hang:
+        - "行 巷 狼 航 吭 狠 炕 夯"
+        - "肮 桁 颃 垳"
+        - "BackSpace back_h"
+    c_hao:
+        - "好 号 毫 豪 耗 浩 嚎 皓"
+        - "妞 貉 镐 皋"
+        - "BackSpace back_h"
+    c_he:
+        - "合 和 何 格 河 核 呼 鹤"
+        - "喝 哈 害 揭"
+        - "BackSpace back_h"
+    c_hei:
+        - "黑 嘿 嗨 潶 黒"
+        - "BackSpace back_h"
+    c_hen:
+        - "很 恨 狠 痕 掀 噷 哏 佷"
+        - "拫 艮 詪 鞎"
+        - "BackSpace back_h"
+    c_heng:
+        - "行 横 衡 亨 恒 哼 訇 桁"
+        - "狟 佷 啈 堼"
+        - "BackSpace back_h"
+    c_hm:
+        - "噷"
+        - "BackSpace back_h"
+    c_hng:
+        - "哼"
+        - "BackSpace back_h"
+    c_hong:
+        - "共 红 鸿 哄 港 洪 宏 轰"
+        - "烘 闳 弘 虹"
+        - "BackSpace back_h"
+    c_hou:
+        - "后 候 厚 侯 猴 喉 呴 逅"
+        - "吼 吽 瘊 垕"
+        - "BackSpace back_h"
+    c_hu:
+        - "和 许 戏 虎 户 苦 核 呼"
+        - "糊 胡 乎 狐"
+        - "BackSpace back_h"
+    c_hua:
+        - "化 花 华 话 划 画 敌 滑"
+        - "豁 哗 找 哇"
+        - "BackSpace back_h"
+    c_huai:
+        - "划 怀 坏 槐 淮 坯 喟 徊"
+        - "褱 踝 咶 佪"
+        - "BackSpace back_h"
+    c_huan:
+        - "还 换 欢 环 患 灌 幻 缓"
+        - "援 眩 唤 涣"
+        - "BackSpace back_h"
+    c_huang:
+        - "横 黄 荒 皇 晃 芒 谎 遑"
+        - "惶 慌 肓 潢"
+        - "BackSpace back_h"
+    c_hui:
+        - "会 回 灰 虫 毁 溃 堕 汇"
+        - "悔 挥 讳 惠"
+        - "BackSpace back_h"
+    c_hun:
+        - "魂 混 昏 棍 婚 浑 溷 诨"
+        - "昆 荤 馄 惛"
+        - "BackSpace back_h"
+    c_huo:
+        - "化 和 活 或 火 越 货 祸"
+        - "豁 呵 伙 获"
+        - "BackSpace back_h"
+    c_ji:
+        - "其 机 系 期 计 及 革 济"
+        - "级 几 基 极"
+        - "BackSpace back_j"
+    c_jia:
+        - "家 加 价 假 甲 夹 架 贾"
+        - "夏 暇 佳 挟"
+        - "BackSpace back_j"
+    c_jian:
+        - "见 间 前 建 件 浅 简 肩"
+        - "监 奸 坚 兼"
+        - "BackSpace back_j"
+    c_jiang:
+        - "强 将 江 降 浆 疆 奖 讲"
+        - "匠 僵 虹 姜"
+        - "BackSpace back_j"
+    c_jiao:
+        - "角 教 交 较 叫 校 脚 觉"
+        - "嚼 矫 激 焦"
+        - "BackSpace back_j"
+    c_jie:
+        - "家 解 结 节 接 她 阶 界"
+        - "价 差 假 街"
+        - "BackSpace back_j"
+    c_jin:
+        - "进 金 今 近 尽 禁 劲 锦"
+        - "筋 矜 紧 斤"
+        - "BackSpace back_j"
+    c_jing:
+        - "经 青 精 京 景 劲 惊 井"
+        - "净 镜 静 颈"
+        - "BackSpace back_j"
+    c_jiong:
+        - "迥 坷 扃 窘 炯 侰 僒 冂"
+        - "冋 冏 囧 坰"
+        - "BackSpace back_j"
+    c_jiu:
+        - "就 九 究 酒 旧 久 救 愁"
+        - "纠 鸠 臼 舅"
+        - "BackSpace back_j"
+    c_ju:
+        - "车 据 具 且 局 足 句 举"
+        - "居 仇 聚 拘"
+        - "BackSpace back_j"
+    c_juan:
+        - "身 卷 圈 倦 眩 眷 捐 镌"
+        - "涓 蕊 朘 蜷"
+        - "BackSpace back_j"
+    c_jue:
+        - "角 决 绝 脚 觉 屈 嚼 穴"
+        - "狂 爵 倔 厥"
+        - "BackSpace back_j"
+    c_jun:
+        - "军 卷 龟 菌 君 均 匀 峻"
+        - "钧 骏 俊 旬"
+        - "BackSpace back_j"
+    c_ka:
+        - "卡 咯 喀 咖 咔 佧 呿 垰"
+        - "擖 胩 衉 裃"
+        - "BackSpace back_k"
+    c_kai:
+        - "开 核 喝 渴 岂 楷 慨 忾"
+        - "愒 剀 溘 雉"
+        - "BackSpace back_k"
+    c_kan:
+        - "看 刊 堪 喊 坎 槛 勘 侃"
+        - "嵌 瞰 砍 埳"
+        - "BackSpace back_k"
+    c_kang:
+        - "荒 奋 抗 坑 扛 亢 康 炕"
+        - "糠 慷 穅 伉"
+        - "BackSpace back_k"
+    c_kao:
+        - "考 靠 拷 槁 搞 烤 稾 丂"
+        - "尻 嵪 撟 攷"
+        - "BackSpace back_k"
+    c_ke:
+        - "可 科 克 客 刻 呵 壳 渴"
+        - "苛 课 咳 磕"
+        - "BackSpace back_k"
+    c_kei:
+        - "刻 剋 尅"
+        - "BackSpace back_k"
+    c_ken:
+        - "狠 肯 龈 垦 啃 恳 垠 墾"
+        - "懇 掯 珢 硍"
+        - "BackSpace back_k"
+    c_keng:
+        - "吭 坑 忐 硎 铿 劥 坈 奟"
+        - "妔 挳 揁 摼"
+        - "BackSpace back_k"
+    c_kong:
+        - "空 孔 腔 恐 控 倥 埪 崆"
+        - "悾 椌 涳 矼"
+        - "BackSpace back_k"
+    c_kou:
+        - "口 扣 寇 叩 佝 彀 抠 刳"
+        - "挎 蔻 鷇 芤"
+        - "BackSpace back_k"
+    c_ku:
+        - "古 苦 枯 哭 库 裤 圣 跨"
+        - "掘 窟 袴 刳"
+        - "BackSpace back_k"
+    c_kua:
+        - "夸 跨 垮 挎 侉 姱 胯 咵"
+        - "恗 晇 楇 絓"
+        - "BackSpace back_k"
+    c_kuai:
+        - "会 快 块 筷 哙 魁 傀 浍"
+        - "脍 侩 儈 凷"
+        - "BackSpace back_k"
+    c_kuan:
+        - "完 宽 款 窾 髋 寛 寬 梡"
+        - "棵 欵 歀 窽"
+        - "BackSpace back_k"
+    c_kuang:
+        - "况 矿 兄 狂 枉 匡 旷 筐"
+        - "呈 框 诳 丱"
+        - "BackSpace back_k"
+    c_kui:
+        - "溃 缺 亏 愧 窥 匮 聩 揆"
+        - "葵 馈 喟 盔"
+        - "BackSpace back_k"
+    c_kun:
+        - "混 困 卵 坤 昆 悃 捆 裈"
+        - "堃 堒 壸 壼"
+        - "BackSpace back_k"
+    c_kuo:
+        - "适 括 阔 扩 廓 噋 噲 懖"
+        - "拡 挄 擴 會"
+        - "BackSpace back_k"
+    c_la:
+        - "拉 落 啦 腊 蓝 蜡 垃 辣"
+        - "喇 剌 瘌 邋"
+        - "BackSpace back_l"
+    c_lai:
+        - "来 赖 莱 癞 籁 徕 來 俫"
+        - "倈 勑 厲 唻"
+        - "BackSpace back_l"
+    c_lan:
+        - "兰 烂 栏 滥 蓝 懒 阑 揽"
+        - "篮 览 拦 榄"
+        - "BackSpace back_l"
+    c_lang:
+        - "狼 浪 郎 朗 羹 踉 廊 稂"
+        - "莨 榔 琅 螂"
+        - "BackSpace back_l"
+    c_lao:
+        - "老 劳 落 络 牢 撩 捞 潦"
+        - "唠 烙 姥 佬"
+        - "BackSpace back_l"
+    c_le:
+        - "了 乐 勒 肋 饹 叻 泐 仂"
+        - "嘞 忇 扐 楽"
+        - "BackSpace back_l"
+    c_lei:
+        - "类 累 雷 勒 泪 磊 擂 肋"
+        - "垒 絫 傫 儡"
+        - "BackSpace back_l"
+    c_len:
+        - "啉"
+        - "BackSpace back_l"
+    c_leng:
+        - "冷 棱 楞 愣 倰 堎 塄 崚"
+        - "睖 碐 稜 薐"
+        - "BackSpace back_l"
+    c_li:
+        - "力 里 理 利 立 位 离 例"
+        - "列 历 礼 丽"
+        - "BackSpace back_l"
+    c_lia:
+        - "俩 倆"
+        - "BackSpace back_l"
+    c_lian:
+        - "联 连 令 脸 零 敛 廉 练"
+        - "恋 怜 炼 莲"
+        - "BackSpace back_l"
+    c_liang:
+        - "量 两 惊 凉 良 梁 亮 粮"
+        - "俩 粱 谅 靓"
+        - "BackSpace back_l"
+    c_liao:
+        - "了 料 燎 撩 疗 潦 寥 聊"
+        - "佬 瞭 僇 僚"
+        - "BackSpace back_l"
+    c_lie:
+        - "例 列 累 裂 烈 咧 膊 栗"
+        - "劣 猎 埒 捩"
+        - "BackSpace back_l"
+    c_lin:
+        - "任 林 临 淋 鳞 邻 麟 吝"
+        - "凛 嶙 磷 檩"
+        - "BackSpace back_l"
+    c_ling:
+        - "领 令 冷 零 岭 灵 棱 铃"
+        - "陵 另 龄 凌"
+        - "BackSpace back_l"
+    c_liu:
+        - "流 六 溜 游 留 柳 碌 陆"
+        - "榴 瘤 聊 馏"
+        - "BackSpace back_l"
+    c_lo:
+        - "咯 囖"
+        - "BackSpace back_l"
+    c_long:
+        - "龙 弄 笼 聋 隆 拢 垄 砻"
+        - "礲 眬 陇 咙"
+        - "BackSpace back_l"
+    c_lou:
+        - "露 楼 漏 牢 镂 陋 偻 篓"
+        - "喽 搂 蝼 娄"
+        - "BackSpace back_l"
+    c_lu:
+        - "角 路 六 露 绿 谷 碌 陆"
+        - "鹿 炉 录 鲁"
+        - "BackSpace back_l"
+    c_luan:
+        - "乱 鸾 卵 峦 挛 脔 臡 乿"
+        - "亂 圝 圞 奱"
+        - "BackSpace back_l"
+    c_lun:
+        - "论 轮 伦 纶 沦 囵 抡 仑"
+        - "侖 倫 圇 埨"
+        - "BackSpace back_l"
+    c_luo:
+        - "路 果 格 落 罗 碌 络 螺"
+        - "萝 锣 烙 裸"
+        - "BackSpace back_l"
+    c_lv:
+        - "律 率 累 绿 虑 履 鹿 旅"
+        - "驴 缕 屡 偻"
+        - "BackSpace back_l"
+    c_lve:
+        - "率 略 掠 剠 圙 寽 擽 畧"
+        - "稤 藥 詻 鋝"
+        - "BackSpace back_l"
+    c_ma:
+        - "马 么 摩 抹 靡 麻 骂 码"
+        - "蚂 蟆 嘛 妈"
+        - "BackSpace back_m"
+    c_mai:
+        - "派 脉 卖 埋 买 麦 哩 迈"
+        - "咪 唛 荬 霾"
+        - "BackSpace back_m"
+    c_man:
+        - "满 埋 漫 蔓 幕 慢 瞒 蛮"
+        - "谩 曼 嫚 幔"
+        - "BackSpace back_m"
+    c_mang:
+        - "盲 忙 芒 氓 茫 蟒 尨 莽"
+        - "铓 瞢 厖 吂"
+        - "BackSpace back_m"
+    c_mao:
+        - "毛 冒 貌 猫 帽 耗 茂 茅"
+        - "贸 矛 卯 牟"
+        - "BackSpace back_m"
+    c_me:
+        - "没 么 末 麼 麽 嚒 嚜 濹"
+        - "癦"
+        - "BackSpace back_m"
+    c_mei:
+        - "没 美 每 眉 味 墨 昧 糜"
+        - "梅 煤 霉 媚"
+        - "BackSpace back_m"
+    c_men:
+        - "们 门 闷 扪 亹 汶 惛 焖"
+        - "們 呇 怋 悗"
+        - "BackSpace back_m"
+    c_meng:
+        - "明 蒙 梦 盟 猛 孟 氓 瞑"
+        - "萌 蟒 尨 锰"
+        - "BackSpace back_m"
+    c_mi:
+        - "米 摩 迷 靡 弥 密 秘 辟"
+        - "糜 蜜 泌 觅"
+        - "BackSpace back_m"
+    c_mian:
+        - "面 免 冥 棉 眠 绵 勉 冕"
+        - "瞑 俛 渑 黾"
+        - "BackSpace back_m"
+    c_miao:
+        - "妙 猫 苗 吵 缪 庙 渺 邈"
+        - "描 秒 缈 仯"
+        - "BackSpace back_m"
+    c_mie:
+        - "灭 乜 咪 篾 吀 咩 哶 孭"
+        - "幭 懱 搣 櫗"
+        - "BackSpace back_m"
+    c_min:
+        - "民 眠 敏 闽 汶 黾 泯 闵"
+        - "僶 冺 刡 勄"
+        - "BackSpace back_m"
+    c_ming:
+        - "明 命 名 鸣 盟 冥 铭 瞑"
+        - "萌 螟 酩 暝"
+        - "BackSpace back_m"
+    c_miu:
+        - "谬 缪 嘐 繆 謬"
+        - "BackSpace back_m"
+    c_mo:
+        - "无 万 没 百 么 磨 莫 脉"
+        - "冒 模 伯 末"
+        - "BackSpace back_m"
+    c_mou:
+        - "件 谋 缪 牟 毋 某 侔 眸"
+        - "袤 麰 劺 厶"
+        - "BackSpace back_m"
+    c_mu:
+        - "目 木 莫 暮 模 母 幕 牧"
+        - "沐 慕 墓 牟"
+        - "BackSpace back_m"
+    c_n:
+        - "唵"
+        - "BackSpace back_n"
+    c_na:
+        - "内 南 那 拿 纳 哪 娜 絮"
+        - "呐 拏 钠 捺"
+        - "BackSpace back_n"
+    c_nai:
+        - "能 那 奈 哪 耐 奶 乃 鼐"
+        - "柰 艿 佴 倷"
+        - "BackSpace back_n"
+    c_nan:
+        - "难 南 男 喃 楠 赧 侽 冉"
+        - "囝 囡 妠 娚"
+        - "BackSpace back_n"
+    c_nang:
+        - "囊 瀼 乪 儾 噥 嚢 囔 憹"
+        - "搑 擃 攮 曩"
+        - "BackSpace back_n"
+    c_nao:
+        - "脑 闹 挠 孬 恼 淖 猱 匘"
+        - "呶 垴 堖 夒"
+        - "BackSpace back_n"
+    c_ne:
+        - "那 呢 哪 呐 讷 疔 抐 疒"
+        - "眲 訥"
+        - "BackSpace back_n"
+    c_nei:
+        - "内 那 哪 婑 馁 內 娞 氝"
+        - "浽 脮 腇 錗"
+        - "BackSpace back_n"
+    c_nen:
+        - "嫩 枘 恁 媆 嫰 腝 臑"
+        - "BackSpace back_n"
+    c_neng:
+        - "而 能 耐 竜 螚"
+        - "BackSpace back_n"
+    c_ng:
+        - "唵"
+        - "BackSpace back_n"
+    c_ni:
+        - "你 泥 逆 溺 尼 呢 匿 拟"
+        - "睨 倪 儗 旎"
+        - "BackSpace back_n"
+    c_nian:
+        - "年 念 粘 趁 黏 捻 拈 蔫"
+        - "碾 辗 鲇 溓"
+        - "BackSpace back_n"
+    c_niang:
+        - "娘 酿 嬢 孃 醸 釀"
+        - "BackSpace back_n"
+    c_niao:
+        - "鸟 尿 溺 袅 尥 嫋 嬝 嬲"
+        - "樢 脲 茑 茮"
+        - "BackSpace back_n"
+    c_nie:
+        - "泥 幸 哪 捻 蹑 捏 啮 孽"
+        - "倪 乜 涅 蘖"
+        - "BackSpace back_n"
+    c_nin:
+        - "恁 囜 您 拰 脌"
+        - "BackSpace back_n"
+    c_ning:
+        - "年 泥 疑 冰 宁 凝 拧 攘"
+        - "佞 泞 狞 侫"
+        - "BackSpace back_n"
+    c_niu:
+        - "牛 扭 拗 妞 忸 纽 蚴 钮"
+        - "怓 抝 杻 汼"
+        - "BackSpace back_n"
+    c_nong:
+        - "农 弄 浓 脓 咔 侬 儂 哝"
+        - "噥 憹 挊 挵"
+        - "BackSpace back_n"
+    c_nou:
+        - "啂 嬬 搙 擩 槈 檽 獳 羺"
+        - "耨 譨 譳 鎒"
+        - "BackSpace back_n"
+    c_nu:
+        - "怒 奴 仅 褥 努 弩 孥 帑"
+        - "驽 伮 傉 呶"
+        - "BackSpace back_n"
+    c_nuan:
+        - "暖 濡 暧 奻 渜 湪 煖 煗"
+        - "臑 餪"
+        - "BackSpace back_n"
+    c_nun:
+        - "媆 黁"
+        - "BackSpace back_n"
+    c_nuo:
+        - "那 需 掉 哪 娜 诺 濡 呐"
+        - "喏 懦 挪 媠"
+        - "BackSpace back_n"
+    c_nv:
+        - "女 絮 恧 朒 沑 狃 籹 聏"
+        - "胬 衂 衄 釹"
+        - "BackSpace back_n"
+    c_nve:
+        - "虐 疟 婩 瘧 硸"
+        - "BackSpace back_n"
+    c_o:
+        - "喔 哦 噢 嚄"
+        - "BackSpace back_o"
+    c_ou:
+        - "区 遇 偶 握 呕 欧 殴 沤"
+        - "藕 鸥 耦 吽"
+        - "BackSpace back_o"
+    c_pa:
+        - "把 派 扒 怕 吧 耙 琶 啪"
+        - "爬 葩 帕 叭"
+        - "BackSpace back_p"
+    c_pai:
+        - "派 排 迫 牌 拍 脾 啡 湃"
+        - "俳 哌 廹 徘"
+        - "BackSpace back_p"
+    c_pan:
+        - "片 半 般 繁 盘 番 判 攀"
+        - "拌 伴 胖 蟠"
+        - "BackSpace back_p"
+    c_pang:
+        - "方 旁 房 逢 榜 仿 磅 胖"
+        - "傍 膀 庞 滂"
+        - "BackSpace back_p"
+    c_pao:
+        - "包 炮 跑 泡 抱 刨 袍 胞"
+        - "抛 苞 庖 匏"
+        - "BackSpace back_p"
+    c_pei:
+        - "坏 配 肺 倍 妃 陪 辔 赔"
+        - "佩 啡 培 蜚"
+        - "BackSpace back_p"
+    c_pen:
+        - "喷 盆 吩 呠 喯 噴 歕 汾"
+        - "湓 濆 瓫 翸"
+        - "BackSpace back_p"
+    c_peng:
+        - "旁 逢 榜 蓬 庄 篷 亨 烹"
+        - "傍 碰 棚 捧"
+        - "BackSpace back_p"
+    c_pi:
+        - "比 被 皮 披 坏 副 否 劈"
+        - "批 番 辟 扑"
+        - "BackSpace back_p"
+    c_pian:
+        - "平 片 便 篇 偏 扁 辨 翩"
+        - "骈 骗 徧 囨"
+        - "BackSpace back_p"
+    c_piao:
+        - "票 朴 漂 飘 瓢 嫖 膘 莩"
+        - "骠 殍 缥 僄"
+        - "BackSpace back_p"
+    c_pie:
+        - "蔽 撇 瞥 苤 丿 嫳 撆 暼"
+        - "氕 潎 覕 鐅"
+        - "BackSpace back_p"
+    c_pin:
+        - "品 贫 频 聘 拼 蠙 匕 娉"
+        - "泵 姘 嫔 拚"
+        - "BackSpace back_p"
+    c_ping:
+        - "平 屏 评 聘 凭 瓶 冯 秤"
+        - "苹 娉 萍 乒"
+        - "BackSpace back_p"
+    c_po:
+        - "破 繁 朴 迫 魄 泊 番 剖"
+        - "婆 泼 坡 膊"
+        - "BackSpace back_p"
+    c_pou:
+        - "部 抱 剖 培 掊 踣 抔 吥"
+        - "咅 哣 垺 堷"
+        - "BackSpace back_p"
+    c_pu:
+        - "暴 铺 朴 剥 仆 卜 扶 扑"
+        - "普 堡 曝 谱"
+        - "BackSpace back_p"
+    c_qi:
+        - "其 气 起 期 切 器 七 己"
+        - "示 支 技 奇"
+        - "BackSpace back_q"
+    c_qia:
+        - "客 卡 洽 挈 恰 絜 掐 疴"
+        - "袷 佉 價 冾"
+        - "BackSpace back_q"
+    c_qian:
+        - "前 千 浅 钱 纤 潜 筋 铅"
+        - "迁 牵 赶 乾"
+        - "BackSpace back_q"
+    c_qiang:
+        - "强 将 抢 枪 墙 腔 控 戗"
+        - "呛 跄 彊 樯"
+        - "BackSpace back_q"
+    c_qiao:
+        - "校 雀 削 招 巧 愁 俏 焦"
+        - "桥 壳 敲 翘"
+        - "BackSpace back_q"
+    c_qie:
+        - "切 且 契 捷 漆 砌 窃 箧"
+        - "怯 挈 伽 喋"
+        - "BackSpace back_q"
+    c_qin:
+        - "亲 琴 矜 勤 寝 擒 秦 禽"
+        - "浸 衿 侵 嵚"
+        - "BackSpace back_q"
+    c_qing:
+        - "情 声 清 亲 青 精 轻 胜"
+        - "倾 庆 请 晴"
+        - "BackSpace back_q"
+    c_qiong:
+        - "穷 琼 鞠 嬛 跫 儝 卭 宆"
+        - "惸 憌 桏 橩"
+        - "BackSpace back_q"
+    c_qiu:
+        - "求 团 仇 秋 龟 球 裘 丘"
+        - "囚 邱 愀 虬"
+        - "BackSpace back_q"
+    c_qu:
+        - "去 区 取 曲 句 趣 趋 屈"
+        - "驱 巨 渠 躯"
+        - "BackSpace back_q"
+    c_quan:
+        - "全 权 卷 圈 拳 券 犬 泉"
+        - "劝 串 栓 悛"
+        - "BackSpace back_q"
+    c_que:
+        - "确 却 雀 屈 阙 缺 猎 鹊"
+        - "卻 瘸 碻 芍"
+        - "BackSpace back_q"
+    c_qun:
+        - "群 遁 裙 麇 囷 麕 夋 宭"
+        - "峮 帬 歏 箘"
+        - "BackSpace back_q"
+    c_ran:
+        - "然 染 燃 熯 髯 冄 冉 呥"
+        - "嘫 姌 媣 柟"
+        - "BackSpace back_r"
+    c_rang:
+        - "让 壤 嚷 攘 瓤 瀼 穰 勷"
+        - "儴 壌 孃 忀"
+        - "BackSpace back_r"
+    c_rao:
+        - "扰 饶 绕 桡 娆 荛 嬈 撓"
+        - "擾 橈 犪 穘"
+        - "BackSpace back_r"
+    c_re:
+        - "热 若 惹 喏 偌 捼 渃 焫"
+        - "熱 蹃"
+        - "BackSpace back_r"
+    c_ren:
+        - "人 儿 任 认 仁 忍 刃 稔"
+        - "韧 衽 纫 荏"
+        - "BackSpace back_r"
+    c_reng:
+        - "耳 戎 仍 穰 艿 扔 礽 芿"
+        - "辸 陾"
+        - "BackSpace back_r"
+    c_ri:
+        - "日 囸 氜 釰 鈤 馹 驲"
+        - "BackSpace back_r"
+    c_rong:
+        - "容 荣 隔 融 戎 溶 绒 冗"
+        - "茸 蓉 熔 嵘"
+        - "BackSpace back_r"
+    c_rou:
+        - "肉 柔 揉 糅 楺 厹 媃 宍"
+        - "渘 煣 瑈 瓇"
+        - "BackSpace back_r"
+    c_ru:
+        - "如 月 入 需 女 肉 儒 辱"
+        - "乳 茹 濡 褥"
+        - "BackSpace back_r"
+    c_rua:
+        - "挼"
+        - "BackSpace back_r"
+    c_ruan:
+        - "需 软 濡 阮 偄 堧 壖 媆"
+        - "撋 擩 朊 檽"
+        - "BackSpace back_r"
+    c_rui:
+        - "内 兑 锐 蕊 枘 婑 棁 叡"
+        - "壡 惢 抐 撋"
+        - "BackSpace back_r"
+    c_run:
+        - "润 撋 橍 潤 瞤 膶 閏 閠"
+        - "闰"
+        - "BackSpace back_r"
+    c_ruo:
+        - "若 弱 溺 惹 偌 挼 叒 婼"
+        - "嵶 捼 撋 楉"
+        - "BackSpace back_r"
+    c_sa:
+        - "撒 洒 萨 纚 趿 挲 摋 飒"
+        - "仨 卅 挱 攃"
+        - "BackSpace back_s"
+    c_sai:
+        - "思 塞 赛 腮 僿 嗮 嘥 噻"
+        - "愢 揌 毢 毸"
+        - "BackSpace back_s"
+    c_san:
+        - "三 散 伞 霰 仐 俕 傘 傪"
+        - "厁 叁 參 壭"
+        - "BackSpace back_s"
+    c_sang:
+        - "丧 桑 嗓 搡 颡 喪 桒 槡"
+        - "磉 纕 褬 鎟"
+        - "BackSpace back_s"
+    c_sao:
+        - "扫 骚 梢 搔 燥 嫂 臊 哨"
+        - "埽 缫 慅 懆"
+        - "BackSpace back_s"
+    c_se:
+        - "色 塞 泣 瑟 涩 寨 穑 啬"
+        - "愬 嗇 廧 懎"
+        - "BackSpace back_s"
+    c_sen:
+        - "洒 森 傪 摻 椮 槮 滲 襂"
+        - "BackSpace back_s"
+    c_seng:
+        - "僧 鬙"
+        - "BackSpace back_s"
+    c_sha:
+        - "接 沙 杀 哈 煞 刹 厦 砂"
+        - "傻 纱 杉 啥"
+        - "BackSpace back_s"
+    c_shai:
+        - "色 筛 晒 摋 酾 攦 曬 殺"
+        - "篩 簁 簛 繺"
+        - "BackSpace back_s"
+    c_shan:
+        - "山 单 善 扇 禅 衫 栅 苫"
+        - "膻 删 澹 闪"
+        - "BackSpace back_s"
+    c_shang:
+        - "上 商 汤 伤 赏 尚 裳 墒"
+        - "愓 晌 殇 觞"
+        - "BackSpace back_s"
+    c_shao:
+        - "少 削 招 召 烧 梢 稍 搜"
+        - "捎 绍 鞘 勺"
+        - "BackSpace back_s"
+    c_she:
+        - "社 设 折 射 蛇 舌 舍 邪"
+        - "拾 摄 涉 奢"
+        - "BackSpace back_s"
+    c_shei:
+        - "谁 誰"
+        - "BackSpace back_s"
+    c_shen:
+        - "身 信 深 什 参 神 甚 审"
+        - "震 伸 慎 申"
+        - "BackSpace back_s"
+    c_sheng:
+        - "生 声 省 乘 胜 盛 姓 绳"
+        - "升 圣 剩 甸"
+        - "BackSpace back_s"
+    c_shi:
+        - "时 事 是 石 实 使 提 世"
+        - "什 识 示 市"
+        - "BackSpace back_s"
+    c_shou:
+        - "手 收 受 首 守 熟 瘦 寿"
+        - "授 兽 售 绶"
+        - "BackSpace back_s"
+    c_shu:
+        - "数 术 书 除 属 树 朱 鼠"
+        - "野 疏 透 束"
+        - "BackSpace back_s"
+    c_shua:
+        - "刷 耍 涮 唆 唰 誜 選"
+        - "BackSpace back_s"
+    c_shuai:
+        - "率 衰 帅 摔 甩 蟀 卛 帥"
+        - "綏 縗"
+        - "BackSpace back_s"
+    c_shuan:
+        - "栓 涮 闩 汕 踹 專 拴 槫"
+        - "腨 閂"
+        - "BackSpace back_s"
+    c_shuang:
+        - "霜 双 爽 孀 泷 傱 塽 孇"
+        - "慡 樉 欆 淙"
+        - "BackSpace back_s"
+    c_shui:
+        - "水 说 税 睡 谁 娷 帨 捝"
+        - "氵 氺 涗 涚"
+        - "BackSpace back_s"
+    c_shun:
+        - "顺 盾 瞬 巡 俊 舜 吮 楯"
+        - "眴 瞚 巛 恂"
+        - "BackSpace back_s"
+    c_shuo:
+        - "说 数 硕 濯 溯 勺 烁 铄"
+        - "朔 嗽 杓 槊"
+        - "BackSpace back_s"
+    c_si:
+        - "以 四 思 已 斯 食 死 台"
+        - "丝 似 私 析"
+        - "BackSpace back_s"
+    c_song:
+        - "松 送 诵 宋 颂 耸 讼 忪"
+        - "悚 竦 凇 崧"
+        - "BackSpace back_s"
+    c_sou:
+        - "族 搜 擞 嗽 溲 薮 飕 叟"
+        - "嗾 廋 艘 蒐"
+        - "BackSpace back_s"
+    c_su:
+        - "速 素 俗 缩 宿 苏 粟 塑"
+        - "搬 溯 夙 诉"
+        - "BackSpace back_s"
+    c_suan:
+        - "算 酸 蒜 撰 匴 狻 痠 祘"
+        - "笇 筭 篹 選"
+        - "BackSpace back_s"
+    c_sui:
+        - "随 岁 尿 碎 髓 遂 隋 蓑"
+        - "睢 绥 虽 彗"
+        - "BackSpace back_s"
+    c_sun:
+        - "孙 餐 损 飧 笋 榫 跣 潠"
+        - "狲 荪 喰 孫"
+        - "BackSpace back_s"
+    c_suo:
+        - "所 些 沙 缩 衰 索 锁 抄"
+        - "霍 蓑 琐 嗦"
+        - "BackSpace back_s"
+    c_ta:
+        - "他 它 她 达 太 哈 搭 塔"
+        - "拓 沓 塌 踏"
+        - "BackSpace back_t"
+    c_tai:
+        - "大 能 太 台 泰 态 胎 抬"
+        - "苔 汰 騃 钛"
+        - "BackSpace back_t"
+    c_tan:
+        - "但 弹 谈 胆 炎 叹 淡 贪"
+        - "探 摊 炭 坛"
+        - "BackSpace back_t"
+    c_tang:
+        - "汤 堂 糖 唐 倘 塘 烫 螳"
+        - "趟 躺 傥 搪"
+        - "BackSpace back_t"
+    c_tao:
+        - "跳 挑 套 桃 逃 讨 叨 滔"
+        - "陶 淘 韬 啕"
+        - "BackSpace back_t"
+    c_te:
+        - "特 式 匿 忑 忒 慝 犆 職"
+        - "脦 螣 蟘 貣"
+        - "BackSpace back_t"
+    c_tei:
+        - "忒"
+        - "BackSpace back_t"
+    c_teng:
+        - "藤 腾 疼 僜 儯 幐 滕 漛"
+        - "熥 痋 籐 籘"
+        - "BackSpace back_t"
+    c_ti:
+        - "体 是 提 题 达 折 弟 替"
+        - "肆 啼 堤 擿"
+        - "BackSpace back_t"
+    c_tian:
+        - "天 填 吞 田 典 添 沾 甜"
+        - "蚕 苫 恬 甸"
+        - "BackSpace back_t"
+    c_tiao:
+        - "条 调 跳 挑 超 桃 稠 踔"
+        - "迢 窕 眺 祧"
+        - "BackSpace back_t"
+    c_tie:
+        - "铁 占 帖 贴 蝶 怙 詀 僣"
+        - "呫 怗 惵 聑"
+        - "BackSpace back_t"
+    c_ting:
+        - "听 庭 停 亭 艇 厅 廷 渟"
+        - "霆 挺 婷 奠"
+        - "BackSpace back_t"
+    c_tong:
+        - "同 重 通 统 痛 洞 童 铜"
+        - "筒 桐 僮 彤"
+        - "BackSpace back_t"
+    c_tou:
+        - "头 投 透 偷 逗 愉 骰 媮"
+        - "亠 偸 埱 妵"
+        - "BackSpace back_t"
+    c_tu:
+        - "图 土 吐 余 涂 徒 途 兔"
+        - "突 跌 杜 屠"
+        - "BackSpace back_t"
+    c_tuan:
+        - "团 税 敦 揣 抟 剸 痪 剬"
+        - "団 團 塼 墥"
+        - "BackSpace back_t"
+    c_tui:
+        - "追 退 弟 税 推 脱 腿 颓"
+        - "蜕 褪 侻 俀"
+        - "BackSpace back_t"
+    c_tun:
+        - "逐 屯 吞 敦 吴 囤 豚 沌"
+        - "褪 饨 忳 肫"
+        - "BackSpace back_t"
+    c_tuo:
+        - "他 它 蛇 税 魄 池 拖 托"
+        - "脱 拓 唾 陀"
+        - "BackSpace back_t"
+    c_wa:
+        - "瓦 鞋 凹 哇 挖 袜 蛙 娃"
+        - "娲 洼 襪 佤"
+        - "BackSpace back_w"
+    c_wai:
+        - "外 歪 夭 崴 咼 喎 夞 瀤"
+        - "竵 顡"
+        - "BackSpace back_w"
+    c_wan:
+        - "万 完 玩 蔓 免 晚 弯 丸"
+        - "园 顽 碗 宛"
+        - "BackSpace back_w"
+    c_wang:
+        - "方 王 往 亡 望 忘 网 皇"
+        - "妄 枉 匡 芒"
+        - "BackSpace back_w"
+    c_wei:
+        - "有 为 机 于 立 位 委 维"
+        - "尾 遗 微 危"
+        - "BackSpace back_w"
+    c_wen:
+        - "文 问 眼 温 闻 纹 免 昧"
+        - "限 稳 吻 刎"
+        - "BackSpace back_w"
+    c_weng:
+        - "翁 瓮 壅 嗡 甕 蓊 勜 塕"
+        - "奣 嵡 攚 暡"
+        - "BackSpace back_w"
+    c_wo:
+        - "我 卧 窝 握 蜗 涡 斡 夭"
+        - "沃 喔 瘟 倭"
+        - "BackSpace back_w"
+    c_wu:
+        - "无 物 五 务 恶 亡 舞 母"
+        - "武 雾 屋 污"
+        - "BackSpace back_w"
+    c_xi:
+        - "系 西 习 细 戏 洗 息 席"
+        - "喜 夕 栖 隙"
+        - "BackSpace back_x"
+    c_xia:
+        - "下 假 呼 夏 暇 瑕 霞 斜"
+        - "厦 押 狭 虾"
+        - "BackSpace back_x"
+    c_xian:
+        - "见 线 现 先 省 县 洗 鲜"
+        - "肩 贤 纤 险"
+        - "BackSpace back_x"
+    c_xiang:
+        - "相 向 想 象 响 降 巷 洋"
+        - "香 乡 像 箱"
+        - "BackSpace back_x"
+    c_xiao:
+        - "小 号 消 效 校 笑 呼 削"
+        - "销 俏 胶 晓"
+        - "BackSpace back_x"
+    c_xie:
+        - "解 些 接 写 血 叶 邪 契"
+        - "协 泄 鞋 屑"
+        - "BackSpace back_x"
+    c_xin:
+        - "心 新 信 寻 款 薪 欣 辛"
+        - "芯 莘 衅 噷"
+        - "BackSpace back_x"
+    c_xing:
+        - "行 性 形 研 省 型 兴 星"
+        - "胜 姓 刑 幸"
+        - "BackSpace back_x"
+    c_xiong:
+        - "能 胸 雄 兄 凶 熊 汹 宪"
+        - "兇 匂 匈 哅"
+        - "BackSpace back_x"
+    c_xiu:
+        - "休 宿 臭 修 朽 秀 羞 绣"
+        - "袖 莠 锈 嗅"
+        - "BackSpace back_x"
+    c_xu:
+        - "于 许 需 须 休 余 邪 呼"
+        - "虚 畜 序 吁"
+        - "BackSpace back_x"
+    c_xuan:
+        - "选 悬 旋 券 暖 宣 玄 眩"
+        - "轩 滋 喧 炫"
+        - "BackSpace back_x"
+    c_xue:
+        - "学 血 雪 削 穴 靴 谑 吷"
+        - "噱 學 敩 踅"
+        - "BackSpace back_x"
+    c_xun:
+        - "熏 寻 洒 遁 循 训 悛 逊"
+        - "驯 巡 讯 徇"
+        - "BackSpace back_x"
+    c_ya:
+        - "压 牙 邪 哑 雅 亚 吾 鸭"
+        - "押 涯 歇 鸦"
+        - "BackSpace back_y"
+    c_yan:
+        - "但 广 眼 研 验 厂 严 言"
+        - "燕 烟 颜 炎"
+        - "BackSpace back_y"
+    c_yang:
+        - "样 养 羊 扬 仰 洋 阳 英"
+        - "痒 映 氧 杨"
+        - "BackSpace back_y"
+    c_yao:
+        - "要 由 么 约 药 摇 腰 淫"
+        - "妖 幼 遥 钥"
+        - "BackSpace back_y"
+    c_ye:
+        - "业 也 叶 射 夜 邪 涂 喝"
+        - "野 咽 液 爷"
+        - "BackSpace back_y"
+    c_yi:
+        - "一 以 意 义 也 它 已 议"
+        - "易 听 食 衣"
+        - "BackSpace back_y"
+    c_yin:
+        - "因 音 众 引 听 言 烟 隐"
+        - "饮 印 阴 银"
+        - "BackSpace back_y"
+    c_ying:
+        - "应 影 景 英 硬 营 莺 迎"
+        - "盈 蝇 映 逞"
+        - "BackSpace back_y"
+    c_yo:
+        - "育 哟 唷 喲 嚛"
+        - "BackSpace back_y"
+    c_yong:
+        - "用 容 遇 涌 勇 庸 佣 永"
+        - "拥 咏 雍 饔"
+        - "BackSpace back_y"
+    c_you:
+        - "有 由 又 油 游 忧 友 叹"
+        - "优 奥 右 幽"
+        - "BackSpace back_y"
+    c_yu:
+        - "于 与 或 王 育 雨 语 鱼"
+        - "玉 余 欲 谷"
+        - "BackSpace back_y"
+    c_yuan:
+        - "员 原 元 圆 院 远 源 穿"
+        - "怨 咽 缘 冤"
+        - "BackSpace back_y"
+    c_yue:
+        - "说 月 约 越 乐 块 岳 悦"
+        - "钥 阅 跃 栎"
+        - "BackSpace back_y"
+    c_yun:
+        - "员 运 温 云 晕 怨 韵 尉"
+        - "均 匀 蕴 允"
+        - "BackSpace back_y"
+    c_za:
+        - "杂 扎 咋 匝 咂 咱 嘁 砸"
+        - "拶 臜 臢 偺"
+        - "BackSpace back_z"
+    c_zai:
+        - "在 才 再 载 灾 仔 宰 栽"
+        - "哉 傤 儎 崽"
+        - "BackSpace back_z"
+    c_zan:
+        - "攒 赞 簪 咱 暂 拶 涔 湔"
+        - "糌 臢 錾 偺"
+        - "BackSpace back_z"
+    c_zang:
+        - "藏 脏 赃 葬 臧 匨 塟 奘"
+        - "弉 戕 牂 牫"
+        - "BackSpace back_z"
+    c_zao:
+        - "造 草 早 凿 遭 皂 槽 灶"
+        - "枣 藻 燥 糟"
+        - "BackSpace back_z"
+    c_ze:
+        - "则 泽 择 侧 责 措 昃 柞"
+        - "咋 啧 赜 仄"
+        - "BackSpace back_z"
+    c_zei:
+        - "贼 戝 蠈 賊 鯽 鰂 鱡 鲗"
+        - "BackSpace back_z"
+    c_zen:
+        - "怎 谮 僭 囎 撍 譖 譛"
+        - "BackSpace back_z"
+    c_zeng:
+        - "增 曾 赠 综 憎 甑 増 橧"
+        - "熷 璔 矰 磳"
+        - "BackSpace back_z"
+    c_zha:
+        - "查 炸 扎 插 册 诈 喳 栅"
+        - "蜡 轧 柞 闸"
+        - "BackSpace back_z"
+    c_zhai:
+        - "度 择 侧 债 宅 柴 摘 祭"
+        - "擿 斋 寨 窄"
+        - "BackSpace back_z"
+    c_zhan:
+        - "展 战 占 站 颤 斩 沾 粘"
+        - "袒 瞻 盏 毡"
+        - "BackSpace back_z"
+    c_zhang:
+        - "长 张 章 掌 丈 账 涨 彰"
+        - "障 仗 帐 杖"
+        - "BackSpace back_z"
+    c_zhao:
+        - "着 照 朝 著 爪 招 桃 昭"
+        - "嘲 召 找 濯"
+        - "BackSpace back_z"
+    c_zhe:
+        - "着 这 者 折 著 遮 辙 堵"
+        - "螫 斥 耷 赭"
+        - "BackSpace back_z"
+    c_zhei:
+        - "这 這"
+        - "BackSpace back_z"
+    c_zhen:
+        - "真 针 枕 鼎 唇 填 振 阵"
+        - "震 珍 贞 镇"
+        - "BackSpace back_z"
+    c_zheng:
+        - "正 政 争 证 整 丁 症 承"
+        - "征 蒸 挣 铮"
+        - "BackSpace back_z"
+    c_zhi:
+        - "之 知 制 直 只 质 指 志"
+        - "治 积 至 织"
+        - "BackSpace back_z"
+    c_zhong:
+        - "中 重 种 众 终 钟 踵 童"
+        - "忠 仲 衷 冢"
+        - "BackSpace back_z"
+    c_zhou:
+        - "周 育 逐 轴 舟 州 骤 肘"
+        - "注 粥 扭 昼"
+        - "BackSpace back_z"
+    c_zhu:
+        - "之 主 斗 术 除 属 住 朝"
+        - "助 珠 宁 朱"
+        - "BackSpace back_z"
+    c_zhua:
+        - "爪 抓 挝 摣 撾 檛 簻 膼"
+        - "髽"
+        - "BackSpace back_z"
+    c_zhuai:
+        - "转 拽 尵 睉 跩 轉 顡"
+        - "BackSpace back_z"
+    c_zhuan:
+        - "转 传 专 砖 僝 沌 篆 赚"
+        - "剸 撰 傳 僎"
+        - "BackSpace back_z"
+    c_zhuang:
+        - "装 状 壮 撞 妆 庄 僮 幢"
+        - "桩 壯 壵 奘"
+        - "BackSpace back_z"
+    c_zhui:
+        - "追 致 椎 垂 揣 锥 坠 赘"
+        - "槌 惴 缀 倕"
+        - "BackSpace back_z"
+    c_zhun:
+        - "准 屯 敦 淳 盹 谆 忳 肫"
+        - "凖 啍 圫 埻"
+        - "BackSpace back_z"
+    c_zhuo:
+        - "着 著 捉 琢 缴 卓 拙 桌"
+        - "浊 掇 濯 啜"
+        - "BackSpace back_z"
+    c_zi:
+        - "子 自 事 次 资 字 紫 姿"
+        - "柴 仔 恣 吱"
+        - "BackSpace back_z"
+    c_zong:
+        - "从 总 纵 宗 踪 综 枞 偬"
+        - "傯 粽 鬃 倊"
+        - "BackSpace back_z"
+    c_zou:
+        - "走 族 趣 奏 偢 揍 邹 陬"
+        - "驺 媰 掫 搊"
+        - "BackSpace back_z"
+    c_zu:
+        - "组 族 足 卒 祖 租 阻 姐"
+        - "俎 沮 嘁 淬"
+        - "BackSpace back_z"
+    c_zuan:
+        - "钻 撮 赚 纂 劗 揝 攢 攥"
+        - "欑 篹 籑 籫"
+        - "BackSpace back_z"
+    c_zui:
+        - "最 嘴 罪 摧 醉 撮 咀 堆"
+        - "朘 觜 晬 睟"
+        - "BackSpace back_z"
+    c_zun:
+        - "尊 遵 樽 奠 撙 鳟 僎 僔"
+        - "噂 墫 壿 嶟"
+        - "BackSpace back_z"
+    c_zuo:
+        - "作 做 坐 左 座 凿 琢 撮"
+        - "醋 柞 怍 佐"
+        - "BackSpace back_z"
+    words:
+        - "你好 谢谢 不客气 再见 对不起 没关系 请问 是的"
+        - "不是 好的 可以 没有 现在 今天 明天 昨天"
+        - "我们 你们 他们 什么 怎么 为什么 中国 手机"
+        - "电脑 时间 朋友 工作 生活 喜欢 需要 帮助"
+        - "开心 辛苦 早上好 晚上好 我爱你 哈哈哈"
+        - "BackSpace back"
+
+buttons:
+    "k_a":
+        outline: "change-view"
+        label: "A"
+        action:
+            set_view: "p_a"
+    "k_b":
+        outline: "change-view"
+        label: "B"
+        action:
+            set_view: "p_b"
+    "k_c":
+        outline: "change-view"
+        label: "C"
+        action:
+            set_view: "p_c"
+    "k_d":
+        outline: "change-view"
+        label: "D"
+        action:
+            set_view: "p_d"
+    "k_e":
+        outline: "change-view"
+        label: "E"
+        action:
+            set_view: "p_e"
+    "k_f":
+        outline: "change-view"
+        label: "F"
+        action:
+            set_view: "p_f"
+    "k_g":
+        outline: "change-view"
+        label: "G"
+        action:
+            set_view: "p_g"
+    "k_h":
+        outline: "change-view"
+        label: "H"
+        action:
+            set_view: "p_h"
+    "k_j":
+        outline: "change-view"
+        label: "J"
+        action:
+            set_view: "p_j"
+    "k_k":
+        outline: "change-view"
+        label: "K"
+        action:
+            set_view: "p_k"
+    "k_l":
+        outline: "change-view"
+        label: "L"
+        action:
+            set_view: "p_l"
+    "k_m":
+        outline: "change-view"
+        label: "M"
+        action:
+            set_view: "p_m"
+    "k_n":
+        outline: "change-view"
+        label: "N"
+        action:
+            set_view: "p_n"
+    "k_o":
+        outline: "change-view"
+        label: "O"
+        action:
+            set_view: "p_o"
+    "k_p":
+        outline: "change-view"
+        label: "P"
+        action:
+            set_view: "p_p"
+    "k_q":
+        outline: "change-view"
+        label: "Q"
+        action:
+            set_view: "p_q"
+    "k_r":
+        outline: "change-view"
+        label: "R"
+        action:
+            set_view: "p_r"
+    "k_s":
+        outline: "change-view"
+        label: "S"
+        action:
+            set_view: "p_s"
+    "k_t":
+        outline: "change-view"
+        label: "T"
+        action:
+            set_view: "p_t"
+    "k_w":
+        outline: "change-view"
+        label: "W"
+        action:
+            set_view: "p_w"
+    "k_x":
+        outline: "change-view"
+        label: "X"
+        action:
+            set_view: "p_x"
+    "k_y":
+        outline: "change-view"
+        label: "Y"
+        action:
+            set_view: "p_y"
+    "k_z":
+        outline: "change-view"
+        label: "Z"
+        action:
+            set_view: "p_z"
+    "words":
+        outline: "change-view"
+        label: "词"
+        action:
+            set_view: "words"
+    "BackSpace":
+        outline: "special-2"
+        icon: "edit-clear-symbolic"
+        action: "erase"
+    "preferences":
+        outline: "special"
+        icon: "keyboard-mode-symbolic"
+        action: "show_prefs"
+    "space":
+        outline: "spaceline"
+        text: " "
+    "Return":
+        outline: "special-3"
+        icon: "key-enter"
+        keysym: "Return"
+    "s_a":
+        outline: "change-view"
+        label: "a"
+        action:
+            set_view: "c_a"
+    "s_ai":
+        outline: "change-view"
+        label: "ai"
+        action:
+            set_view: "c_ai"
+    "s_an":
+        outline: "change-view"
+        label: "an"
+        action:
+            set_view: "c_an"
+    "s_ang":
+        outline: "change-view"
+        label: "ang"
+        action:
+            set_view: "c_ang"
+    "s_ao":
+        outline: "change-view"
+        label: "ao"
+        action:
+            set_view: "c_ao"
+    "back":
+        outline: "change-view"
+        label: "拼音"
+        action:
+            set_view: "base"
+    "back_a":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_a"
+    "s_ba":
+        outline: "change-view"
+        label: "ba"
+        action:
+            set_view: "c_ba"
+    "s_bai":
+        outline: "change-view"
+        label: "bai"
+        action:
+            set_view: "c_bai"
+    "s_ban":
+        outline: "change-view"
+        label: "ban"
+        action:
+            set_view: "c_ban"
+    "s_bang":
+        outline: "change-view"
+        label: "bang"
+        action:
+            set_view: "c_bang"
+    "s_bao":
+        outline: "change-view"
+        label: "bao"
+        action:
+            set_view: "c_bao"
+    "s_bei":
+        outline: "change-view"
+        label: "bei"
+        action:
+            set_view: "c_bei"
+    "s_ben":
+        outline: "change-view"
+        label: "ben"
+        action:
+            set_view: "c_ben"
+    "s_beng":
+        outline: "change-view"
+        label: "beng"
+        action:
+            set_view: "c_beng"
+    "s_bi":
+        outline: "change-view"
+        label: "bi"
+        action:
+            set_view: "c_bi"
+    "s_bian":
+        outline: "change-view"
+        label: "bian"
+        action:
+            set_view: "c_bian"
+    "s_biao":
+        outline: "change-view"
+        label: "biao"
+        action:
+            set_view: "c_biao"
+    "s_bie":
+        outline: "change-view"
+        label: "bie"
+        action:
+            set_view: "c_bie"
+    "s_bin":
+        outline: "change-view"
+        label: "bin"
+        action:
+            set_view: "c_bin"
+    "s_bing":
+        outline: "change-view"
+        label: "bing"
+        action:
+            set_view: "c_bing"
+    "s_bo":
+        outline: "change-view"
+        label: "bo"
+        action:
+            set_view: "c_bo"
+    "s_bu":
+        outline: "change-view"
+        label: "bu"
+        action:
+            set_view: "c_bu"
+    "back_b":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_b"
+    "s_ca":
+        outline: "change-view"
+        label: "ca"
+        action:
+            set_view: "c_ca"
+    "s_cai":
+        outline: "change-view"
+        label: "cai"
+        action:
+            set_view: "c_cai"
+    "s_can":
+        outline: "change-view"
+        label: "can"
+        action:
+            set_view: "c_can"
+    "s_cang":
+        outline: "change-view"
+        label: "cang"
+        action:
+            set_view: "c_cang"
+    "s_cao":
+        outline: "change-view"
+        label: "cao"
+        action:
+            set_view: "c_cao"
+    "s_ce":
+        outline: "change-view"
+        label: "ce"
+        action:
+            set_view: "c_ce"
+    "s_cen":
+        outline: "change-view"
+        label: "cen"
+        action:
+            set_view: "c_cen"
+    "s_ceng":
+        outline: "change-view"
+        label: "ceng"
+        action:
+            set_view: "c_ceng"
+    "s_cha":
+        outline: "change-view"
+        label: "cha"
+        action:
+            set_view: "c_cha"
+    "s_chai":
+        outline: "change-view"
+        label: "chai"
+        action:
+            set_view: "c_chai"
+    "s_chan":
+        outline: "change-view"
+        label: "chan"
+        action:
+            set_view: "c_chan"
+    "s_chang":
+        outline: "change-view"
+        label: "chang"
+        action:
+            set_view: "c_chang"
+    "s_chao":
+        outline: "change-view"
+        label: "chao"
+        action:
+            set_view: "c_chao"
+    "s_che":
+        outline: "change-view"
+        label: "che"
+        action:
+            set_view: "c_che"
+    "s_chen":
+        outline: "change-view"
+        label: "chen"
+        action:
+            set_view: "c_chen"
+    "s_cheng":
+        outline: "change-view"
+        label: "cheng"
+        action:
+            set_view: "c_cheng"
+    "s_chi":
+        outline: "change-view"
+        label: "chi"
+        action:
+            set_view: "c_chi"
+    "s_chong":
+        outline: "change-view"
+        label: "chong"
+        action:
+            set_view: "c_chong"
+    "s_chou":
+        outline: "change-view"
+        label: "chou"
+        action:
+            set_view: "c_chou"
+    "s_chu":
+        outline: "change-view"
+        label: "chu"
+        action:
+            set_view: "c_chu"
+    "s_chua":
+        outline: "change-view"
+        label: "chua"
+        action:
+            set_view: "c_chua"
+    "s_chuai":
+        outline: "change-view"
+        label: "chuai"
+        action:
+            set_view: "c_chuai"
+    "s_chuan":
+        outline: "change-view"
+        label: "chuan"
+        action:
+            set_view: "c_chuan"
+    "s_chuang":
+        outline: "change-view"
+        label: "chuang"
+        action:
+            set_view: "c_chuang"
+    "s_chui":
+        outline: "change-view"
+        label: "chui"
+        action:
+            set_view: "c_chui"
+    "s_chun":
+        outline: "change-view"
+        label: "chun"
+        action:
+            set_view: "c_chun"
+    "s_chuo":
+        outline: "change-view"
+        label: "chuo"
+        action:
+            set_view: "c_chuo"
+    "s_ci":
+        outline: "change-view"
+        label: "ci"
+        action:
+            set_view: "c_ci"
+    "s_cong":
+        outline: "change-view"
+        label: "cong"
+        action:
+            set_view: "c_cong"
+    "s_cou":
+        outline: "change-view"
+        label: "cou"
+        action:
+            set_view: "c_cou"
+    "s_cu":
+        outline: "change-view"
+        label: "cu"
+        action:
+            set_view: "c_cu"
+    "s_cuan":
+        outline: "change-view"
+        label: "cuan"
+        action:
+            set_view: "c_cuan"
+    "s_cui":
+        outline: "change-view"
+        label: "cui"
+        action:
+            set_view: "c_cui"
+    "s_cun":
+        outline: "change-view"
+        label: "cun"
+        action:
+            set_view: "c_cun"
+    "s_cuo":
+        outline: "change-view"
+        label: "cuo"
+        action:
+            set_view: "c_cuo"
+    "back_c":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_c"
+    "s_da":
+        outline: "change-view"
+        label: "da"
+        action:
+            set_view: "c_da"
+    "s_dai":
+        outline: "change-view"
+        label: "dai"
+        action:
+            set_view: "c_dai"
+    "s_dan":
+        outline: "change-view"
+        label: "dan"
+        action:
+            set_view: "c_dan"
+    "s_dang":
+        outline: "change-view"
+        label: "dang"
+        action:
+            set_view: "c_dang"
+    "s_dao":
+        outline: "change-view"
+        label: "dao"
+        action:
+            set_view: "c_dao"
+    "s_de":
+        outline: "change-view"
+        label: "de"
+        action:
+            set_view: "c_de"
+    "s_dei":
+        outline: "change-view"
+        label: "dei"
+        action:
+            set_view: "c_dei"
+    "s_den":
+        outline: "change-view"
+        label: "den"
+        action:
+            set_view: "c_den"
+    "s_deng":
+        outline: "change-view"
+        label: "deng"
+        action:
+            set_view: "c_deng"
+    "s_di":
+        outline: "change-view"
+        label: "di"
+        action:
+            set_view: "c_di"
+    "s_dia":
+        outline: "change-view"
+        label: "dia"
+        action:
+            set_view: "c_dia"
+    "s_dian":
+        outline: "change-view"
+        label: "dian"
+        action:
+            set_view: "c_dian"
+    "s_diao":
+        outline: "change-view"
+        label: "diao"
+        action:
+            set_view: "c_diao"
+    "s_die":
+        outline: "change-view"
+        label: "die"
+        action:
+            set_view: "c_die"
+    "s_ding":
+        outline: "change-view"
+        label: "ding"
+        action:
+            set_view: "c_ding"
+    "s_diu":
+        outline: "change-view"
+        label: "diu"
+        action:
+            set_view: "c_diu"
+    "s_dong":
+        outline: "change-view"
+        label: "dong"
+        action:
+            set_view: "c_dong"
+    "s_dou":
+        outline: "change-view"
+        label: "dou"
+        action:
+            set_view: "c_dou"
+    "s_du":
+        outline: "change-view"
+        label: "du"
+        action:
+            set_view: "c_du"
+    "s_duan":
+        outline: "change-view"
+        label: "duan"
+        action:
+            set_view: "c_duan"
+    "s_dui":
+        outline: "change-view"
+        label: "dui"
+        action:
+            set_view: "c_dui"
+    "s_dun":
+        outline: "change-view"
+        label: "dun"
+        action:
+            set_view: "c_dun"
+    "s_duo":
+        outline: "change-view"
+        label: "duo"
+        action:
+            set_view: "c_duo"
+    "back_d":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_d"
+    "s_e":
+        outline: "change-view"
+        label: "e"
+        action:
+            set_view: "c_e"
+    "s_ei":
+        outline: "change-view"
+        label: "ei"
+        action:
+            set_view: "c_ei"
+    "s_en":
+        outline: "change-view"
+        label: "en"
+        action:
+            set_view: "c_en"
+    "s_eng":
+        outline: "change-view"
+        label: "eng"
+        action:
+            set_view: "c_eng"
+    "s_er":
+        outline: "change-view"
+        label: "er"
+        action:
+            set_view: "c_er"
+    "back_e":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_e"
+    "s_fa":
+        outline: "change-view"
+        label: "fa"
+        action:
+            set_view: "c_fa"
+    "s_fan":
+        outline: "change-view"
+        label: "fan"
+        action:
+            set_view: "c_fan"
+    "s_fang":
+        outline: "change-view"
+        label: "fang"
+        action:
+            set_view: "c_fang"
+    "s_fei":
+        outline: "change-view"
+        label: "fei"
+        action:
+            set_view: "c_fei"
+    "s_fen":
+        outline: "change-view"
+        label: "fen"
+        action:
+            set_view: "c_fen"
+    "s_feng":
+        outline: "change-view"
+        label: "feng"
+        action:
+            set_view: "c_feng"
+    "s_fiao":
+        outline: "change-view"
+        label: "fiao"
+        action:
+            set_view: "c_fiao"
+    "s_fo":
+        outline: "change-view"
+        label: "fo"
+        action:
+            set_view: "c_fo"
+    "s_fou":
+        outline: "change-view"
+        label: "fou"
+        action:
+            set_view: "c_fou"
+    "s_fu":
+        outline: "change-view"
+        label: "fu"
+        action:
+            set_view: "c_fu"
+    "back_f":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_f"
+    "s_ga":
+        outline: "change-view"
+        label: "ga"
+        action:
+            set_view: "c_ga"
+    "s_gai":
+        outline: "change-view"
+        label: "gai"
+        action:
+            set_view: "c_gai"
+    "s_gan":
+        outline: "change-view"
+        label: "gan"
+        action:
+            set_view: "c_gan"
+    "s_gang":
+        outline: "change-view"
+        label: "gang"
+        action:
+            set_view: "c_gang"
+    "s_gao":
+        outline: "change-view"
+        label: "gao"
+        action:
+            set_view: "c_gao"
+    "s_ge":
+        outline: "change-view"
+        label: "ge"
+        action:
+            set_view: "c_ge"
+    "s_gei":
+        outline: "change-view"
+        label: "gei"
+        action:
+            set_view: "c_gei"
+    "s_gen":
+        outline: "change-view"
+        label: "gen"
+        action:
+            set_view: "c_gen"
+    "s_geng":
+        outline: "change-view"
+        label: "geng"
+        action:
+            set_view: "c_geng"
+    "s_gong":
+        outline: "change-view"
+        label: "gong"
+        action:
+            set_view: "c_gong"
+    "s_gou":
+        outline: "change-view"
+        label: "gou"
+        action:
+            set_view: "c_gou"
+    "s_gu":
+        outline: "change-view"
+        label: "gu"
+        action:
+            set_view: "c_gu"
+    "s_gua":
+        outline: "change-view"
+        label: "gua"
+        action:
+            set_view: "c_gua"
+    "s_guai":
+        outline: "change-view"
+        label: "guai"
+        action:
+            set_view: "c_guai"
+    "s_guan":
+        outline: "change-view"
+        label: "guan"
+        action:
+            set_view: "c_guan"
+    "s_guang":
+        outline: "change-view"
+        label: "guang"
+        action:
+            set_view: "c_guang"
+    "s_gui":
+        outline: "change-view"
+        label: "gui"
+        action:
+            set_view: "c_gui"
+    "s_gun":
+        outline: "change-view"
+        label: "gun"
+        action:
+            set_view: "c_gun"
+    "s_guo":
+        outline: "change-view"
+        label: "guo"
+        action:
+            set_view: "c_guo"
+    "back_g":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_g"
+    "s_ha":
+        outline: "change-view"
+        label: "ha"
+        action:
+            set_view: "c_ha"
+    "s_hai":
+        outline: "change-view"
+        label: "hai"
+        action:
+            set_view: "c_hai"
+    "s_han":
+        outline: "change-view"
+        label: "han"
+        action:
+            set_view: "c_han"
+    "s_hang":
+        outline: "change-view"
+        label: "hang"
+        action:
+            set_view: "c_hang"
+    "s_hao":
+        outline: "change-view"
+        label: "hao"
+        action:
+            set_view: "c_hao"
+    "s_he":
+        outline: "change-view"
+        label: "he"
+        action:
+            set_view: "c_he"
+    "s_hei":
+        outline: "change-view"
+        label: "hei"
+        action:
+            set_view: "c_hei"
+    "s_hen":
+        outline: "change-view"
+        label: "hen"
+        action:
+            set_view: "c_hen"
+    "s_heng":
+        outline: "change-view"
+        label: "heng"
+        action:
+            set_view: "c_heng"
+    "s_hm":
+        outline: "change-view"
+        label: "hm"
+        action:
+            set_view: "c_hm"
+    "s_hng":
+        outline: "change-view"
+        label: "hng"
+        action:
+            set_view: "c_hng"
+    "s_hong":
+        outline: "change-view"
+        label: "hong"
+        action:
+            set_view: "c_hong"
+    "s_hou":
+        outline: "change-view"
+        label: "hou"
+        action:
+            set_view: "c_hou"
+    "s_hu":
+        outline: "change-view"
+        label: "hu"
+        action:
+            set_view: "c_hu"
+    "s_hua":
+        outline: "change-view"
+        label: "hua"
+        action:
+            set_view: "c_hua"
+    "s_huai":
+        outline: "change-view"
+        label: "huai"
+        action:
+            set_view: "c_huai"
+    "s_huan":
+        outline: "change-view"
+        label: "huan"
+        action:
+            set_view: "c_huan"
+    "s_huang":
+        outline: "change-view"
+        label: "huang"
+        action:
+            set_view: "c_huang"
+    "s_hui":
+        outline: "change-view"
+        label: "hui"
+        action:
+            set_view: "c_hui"
+    "s_hun":
+        outline: "change-view"
+        label: "hun"
+        action:
+            set_view: "c_hun"
+    "s_huo":
+        outline: "change-view"
+        label: "huo"
+        action:
+            set_view: "c_huo"
+    "back_h":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_h"
+    "s_ji":
+        outline: "change-view"
+        label: "ji"
+        action:
+            set_view: "c_ji"
+    "s_jia":
+        outline: "change-view"
+        label: "jia"
+        action:
+            set_view: "c_jia"
+    "s_jian":
+        outline: "change-view"
+        label: "jian"
+        action:
+            set_view: "c_jian"
+    "s_jiang":
+        outline: "change-view"
+        label: "jiang"
+        action:
+            set_view: "c_jiang"
+    "s_jiao":
+        outline: "change-view"
+        label: "jiao"
+        action:
+            set_view: "c_jiao"
+    "s_jie":
+        outline: "change-view"
+        label: "jie"
+        action:
+            set_view: "c_jie"
+    "s_jin":
+        outline: "change-view"
+        label: "jin"
+        action:
+            set_view: "c_jin"
+    "s_jing":
+        outline: "change-view"
+        label: "jing"
+        action:
+            set_view: "c_jing"
+    "s_jiong":
+        outline: "change-view"
+        label: "jiong"
+        action:
+            set_view: "c_jiong"
+    "s_jiu":
+        outline: "change-view"
+        label: "jiu"
+        action:
+            set_view: "c_jiu"
+    "s_ju":
+        outline: "change-view"
+        label: "ju"
+        action:
+            set_view: "c_ju"
+    "s_juan":
+        outline: "change-view"
+        label: "juan"
+        action:
+            set_view: "c_juan"
+    "s_jue":
+        outline: "change-view"
+        label: "jue"
+        action:
+            set_view: "c_jue"
+    "s_jun":
+        outline: "change-view"
+        label: "jun"
+        action:
+            set_view: "c_jun"
+    "back_j":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_j"
+    "s_ka":
+        outline: "change-view"
+        label: "ka"
+        action:
+            set_view: "c_ka"
+    "s_kai":
+        outline: "change-view"
+        label: "kai"
+        action:
+            set_view: "c_kai"
+    "s_kan":
+        outline: "change-view"
+        label: "kan"
+        action:
+            set_view: "c_kan"
+    "s_kang":
+        outline: "change-view"
+        label: "kang"
+        action:
+            set_view: "c_kang"
+    "s_kao":
+        outline: "change-view"
+        label: "kao"
+        action:
+            set_view: "c_kao"
+    "s_ke":
+        outline: "change-view"
+        label: "ke"
+        action:
+            set_view: "c_ke"
+    "s_kei":
+        outline: "change-view"
+        label: "kei"
+        action:
+            set_view: "c_kei"
+    "s_ken":
+        outline: "change-view"
+        label: "ken"
+        action:
+            set_view: "c_ken"
+    "s_keng":
+        outline: "change-view"
+        label: "keng"
+        action:
+            set_view: "c_keng"
+    "s_kong":
+        outline: "change-view"
+        label: "kong"
+        action:
+            set_view: "c_kong"
+    "s_kou":
+        outline: "change-view"
+        label: "kou"
+        action:
+            set_view: "c_kou"
+    "s_ku":
+        outline: "change-view"
+        label: "ku"
+        action:
+            set_view: "c_ku"
+    "s_kua":
+        outline: "change-view"
+        label: "kua"
+        action:
+            set_view: "c_kua"
+    "s_kuai":
+        outline: "change-view"
+        label: "kuai"
+        action:
+            set_view: "c_kuai"
+    "s_kuan":
+        outline: "change-view"
+        label: "kuan"
+        action:
+            set_view: "c_kuan"
+    "s_kuang":
+        outline: "change-view"
+        label: "kuang"
+        action:
+            set_view: "c_kuang"
+    "s_kui":
+        outline: "change-view"
+        label: "kui"
+        action:
+            set_view: "c_kui"
+    "s_kun":
+        outline: "change-view"
+        label: "kun"
+        action:
+            set_view: "c_kun"
+    "s_kuo":
+        outline: "change-view"
+        label: "kuo"
+        action:
+            set_view: "c_kuo"
+    "back_k":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_k"
+    "s_la":
+        outline: "change-view"
+        label: "la"
+        action:
+            set_view: "c_la"
+    "s_lai":
+        outline: "change-view"
+        label: "lai"
+        action:
+            set_view: "c_lai"
+    "s_lan":
+        outline: "change-view"
+        label: "lan"
+        action:
+            set_view: "c_lan"
+    "s_lang":
+        outline: "change-view"
+        label: "lang"
+        action:
+            set_view: "c_lang"
+    "s_lao":
+        outline: "change-view"
+        label: "lao"
+        action:
+            set_view: "c_lao"
+    "s_le":
+        outline: "change-view"
+        label: "le"
+        action:
+            set_view: "c_le"
+    "s_lei":
+        outline: "change-view"
+        label: "lei"
+        action:
+            set_view: "c_lei"
+    "s_len":
+        outline: "change-view"
+        label: "len"
+        action:
+            set_view: "c_len"
+    "s_leng":
+        outline: "change-view"
+        label: "leng"
+        action:
+            set_view: "c_leng"
+    "s_li":
+        outline: "change-view"
+        label: "li"
+        action:
+            set_view: "c_li"
+    "s_lia":
+        outline: "change-view"
+        label: "lia"
+        action:
+            set_view: "c_lia"
+    "s_lian":
+        outline: "change-view"
+        label: "lian"
+        action:
+            set_view: "c_lian"
+    "s_liang":
+        outline: "change-view"
+        label: "liang"
+        action:
+            set_view: "c_liang"
+    "s_liao":
+        outline: "change-view"
+        label: "liao"
+        action:
+            set_view: "c_liao"
+    "s_lie":
+        outline: "change-view"
+        label: "lie"
+        action:
+            set_view: "c_lie"
+    "s_lin":
+        outline: "change-view"
+        label: "lin"
+        action:
+            set_view: "c_lin"
+    "s_ling":
+        outline: "change-view"
+        label: "ling"
+        action:
+            set_view: "c_ling"
+    "s_liu":
+        outline: "change-view"
+        label: "liu"
+        action:
+            set_view: "c_liu"
+    "s_lo":
+        outline: "change-view"
+        label: "lo"
+        action:
+            set_view: "c_lo"
+    "s_long":
+        outline: "change-view"
+        label: "long"
+        action:
+            set_view: "c_long"
+    "s_lou":
+        outline: "change-view"
+        label: "lou"
+        action:
+            set_view: "c_lou"
+    "s_lu":
+        outline: "change-view"
+        label: "lu"
+        action:
+            set_view: "c_lu"
+    "s_luan":
+        outline: "change-view"
+        label: "luan"
+        action:
+            set_view: "c_luan"
+    "s_lun":
+        outline: "change-view"
+        label: "lun"
+        action:
+            set_view: "c_lun"
+    "s_luo":
+        outline: "change-view"
+        label: "luo"
+        action:
+            set_view: "c_luo"
+    "s_lv":
+        outline: "change-view"
+        label: "lv"
+        action:
+            set_view: "c_lv"
+    "s_lve":
+        outline: "change-view"
+        label: "lve"
+        action:
+            set_view: "c_lve"
+    "back_l":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_l"
+    "s_ma":
+        outline: "change-view"
+        label: "ma"
+        action:
+            set_view: "c_ma"
+    "s_mai":
+        outline: "change-view"
+        label: "mai"
+        action:
+            set_view: "c_mai"
+    "s_man":
+        outline: "change-view"
+        label: "man"
+        action:
+            set_view: "c_man"
+    "s_mang":
+        outline: "change-view"
+        label: "mang"
+        action:
+            set_view: "c_mang"
+    "s_mao":
+        outline: "change-view"
+        label: "mao"
+        action:
+            set_view: "c_mao"
+    "s_me":
+        outline: "change-view"
+        label: "me"
+        action:
+            set_view: "c_me"
+    "s_mei":
+        outline: "change-view"
+        label: "mei"
+        action:
+            set_view: "c_mei"
+    "s_men":
+        outline: "change-view"
+        label: "men"
+        action:
+            set_view: "c_men"
+    "s_meng":
+        outline: "change-view"
+        label: "meng"
+        action:
+            set_view: "c_meng"
+    "s_mi":
+        outline: "change-view"
+        label: "mi"
+        action:
+            set_view: "c_mi"
+    "s_mian":
+        outline: "change-view"
+        label: "mian"
+        action:
+            set_view: "c_mian"
+    "s_miao":
+        outline: "change-view"
+        label: "miao"
+        action:
+            set_view: "c_miao"
+    "s_mie":
+        outline: "change-view"
+        label: "mie"
+        action:
+            set_view: "c_mie"
+    "s_min":
+        outline: "change-view"
+        label: "min"
+        action:
+            set_view: "c_min"
+    "s_ming":
+        outline: "change-view"
+        label: "ming"
+        action:
+            set_view: "c_ming"
+    "s_miu":
+        outline: "change-view"
+        label: "miu"
+        action:
+            set_view: "c_miu"
+    "s_mo":
+        outline: "change-view"
+        label: "mo"
+        action:
+            set_view: "c_mo"
+    "s_mou":
+        outline: "change-view"
+        label: "mou"
+        action:
+            set_view: "c_mou"
+    "s_mu":
+        outline: "change-view"
+        label: "mu"
+        action:
+            set_view: "c_mu"
+    "back_m":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_m"
+    "s_n":
+        outline: "change-view"
+        label: "n"
+        action:
+            set_view: "c_n"
+    "s_na":
+        outline: "change-view"
+        label: "na"
+        action:
+            set_view: "c_na"
+    "s_nai":
+        outline: "change-view"
+        label: "nai"
+        action:
+            set_view: "c_nai"
+    "s_nan":
+        outline: "change-view"
+        label: "nan"
+        action:
+            set_view: "c_nan"
+    "s_nang":
+        outline: "change-view"
+        label: "nang"
+        action:
+            set_view: "c_nang"
+    "s_nao":
+        outline: "change-view"
+        label: "nao"
+        action:
+            set_view: "c_nao"
+    "s_ne":
+        outline: "change-view"
+        label: "ne"
+        action:
+            set_view: "c_ne"
+    "s_nei":
+        outline: "change-view"
+        label: "nei"
+        action:
+            set_view: "c_nei"
+    "s_nen":
+        outline: "change-view"
+        label: "nen"
+        action:
+            set_view: "c_nen"
+    "s_neng":
+        outline: "change-view"
+        label: "neng"
+        action:
+            set_view: "c_neng"
+    "s_ng":
+        outline: "change-view"
+        label: "ng"
+        action:
+            set_view: "c_ng"
+    "s_ni":
+        outline: "change-view"
+        label: "ni"
+        action:
+            set_view: "c_ni"
+    "s_nian":
+        outline: "change-view"
+        label: "nian"
+        action:
+            set_view: "c_nian"
+    "s_niang":
+        outline: "change-view"
+        label: "niang"
+        action:
+            set_view: "c_niang"
+    "s_niao":
+        outline: "change-view"
+        label: "niao"
+        action:
+            set_view: "c_niao"
+    "s_nie":
+        outline: "change-view"
+        label: "nie"
+        action:
+            set_view: "c_nie"
+    "s_nin":
+        outline: "change-view"
+        label: "nin"
+        action:
+            set_view: "c_nin"
+    "s_ning":
+        outline: "change-view"
+        label: "ning"
+        action:
+            set_view: "c_ning"
+    "s_niu":
+        outline: "change-view"
+        label: "niu"
+        action:
+            set_view: "c_niu"
+    "s_nong":
+        outline: "change-view"
+        label: "nong"
+        action:
+            set_view: "c_nong"
+    "s_nou":
+        outline: "change-view"
+        label: "nou"
+        action:
+            set_view: "c_nou"
+    "s_nu":
+        outline: "change-view"
+        label: "nu"
+        action:
+            set_view: "c_nu"
+    "s_nuan":
+        outline: "change-view"
+        label: "nuan"
+        action:
+            set_view: "c_nuan"
+    "s_nun":
+        outline: "change-view"
+        label: "nun"
+        action:
+            set_view: "c_nun"
+    "s_nuo":
+        outline: "change-view"
+        label: "nuo"
+        action:
+            set_view: "c_nuo"
+    "s_nv":
+        outline: "change-view"
+        label: "nv"
+        action:
+            set_view: "c_nv"
+    "s_nve":
+        outline: "change-view"
+        label: "nve"
+        action:
+            set_view: "c_nve"
+    "back_n":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_n"
+    "s_o":
+        outline: "change-view"
+        label: "o"
+        action:
+            set_view: "c_o"
+    "s_ou":
+        outline: "change-view"
+        label: "ou"
+        action:
+            set_view: "c_ou"
+    "back_o":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_o"
+    "s_pa":
+        outline: "change-view"
+        label: "pa"
+        action:
+            set_view: "c_pa"
+    "s_pai":
+        outline: "change-view"
+        label: "pai"
+        action:
+            set_view: "c_pai"
+    "s_pan":
+        outline: "change-view"
+        label: "pan"
+        action:
+            set_view: "c_pan"
+    "s_pang":
+        outline: "change-view"
+        label: "pang"
+        action:
+            set_view: "c_pang"
+    "s_pao":
+        outline: "change-view"
+        label: "pao"
+        action:
+            set_view: "c_pao"
+    "s_pei":
+        outline: "change-view"
+        label: "pei"
+        action:
+            set_view: "c_pei"
+    "s_pen":
+        outline: "change-view"
+        label: "pen"
+        action:
+            set_view: "c_pen"
+    "s_peng":
+        outline: "change-view"
+        label: "peng"
+        action:
+            set_view: "c_peng"
+    "s_pi":
+        outline: "change-view"
+        label: "pi"
+        action:
+            set_view: "c_pi"
+    "s_pian":
+        outline: "change-view"
+        label: "pian"
+        action:
+            set_view: "c_pian"
+    "s_piao":
+        outline: "change-view"
+        label: "piao"
+        action:
+            set_view: "c_piao"
+    "s_pie":
+        outline: "change-view"
+        label: "pie"
+        action:
+            set_view: "c_pie"
+    "s_pin":
+        outline: "change-view"
+        label: "pin"
+        action:
+            set_view: "c_pin"
+    "s_ping":
+        outline: "change-view"
+        label: "ping"
+        action:
+            set_view: "c_ping"
+    "s_po":
+        outline: "change-view"
+        label: "po"
+        action:
+            set_view: "c_po"
+    "s_pou":
+        outline: "change-view"
+        label: "pou"
+        action:
+            set_view: "c_pou"
+    "s_pu":
+        outline: "change-view"
+        label: "pu"
+        action:
+            set_view: "c_pu"
+    "back_p":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_p"
+    "s_qi":
+        outline: "change-view"
+        label: "qi"
+        action:
+            set_view: "c_qi"
+    "s_qia":
+        outline: "change-view"
+        label: "qia"
+        action:
+            set_view: "c_qia"
+    "s_qian":
+        outline: "change-view"
+        label: "qian"
+        action:
+            set_view: "c_qian"
+    "s_qiang":
+        outline: "change-view"
+        label: "qiang"
+        action:
+            set_view: "c_qiang"
+    "s_qiao":
+        outline: "change-view"
+        label: "qiao"
+        action:
+            set_view: "c_qiao"
+    "s_qie":
+        outline: "change-view"
+        label: "qie"
+        action:
+            set_view: "c_qie"
+    "s_qin":
+        outline: "change-view"
+        label: "qin"
+        action:
+            set_view: "c_qin"
+    "s_qing":
+        outline: "change-view"
+        label: "qing"
+        action:
+            set_view: "c_qing"
+    "s_qiong":
+        outline: "change-view"
+        label: "qiong"
+        action:
+            set_view: "c_qiong"
+    "s_qiu":
+        outline: "change-view"
+        label: "qiu"
+        action:
+            set_view: "c_qiu"
+    "s_qu":
+        outline: "change-view"
+        label: "qu"
+        action:
+            set_view: "c_qu"
+    "s_quan":
+        outline: "change-view"
+        label: "quan"
+        action:
+            set_view: "c_quan"
+    "s_que":
+        outline: "change-view"
+        label: "que"
+        action:
+            set_view: "c_que"
+    "s_qun":
+        outline: "change-view"
+        label: "qun"
+        action:
+            set_view: "c_qun"
+    "back_q":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_q"
+    "s_ran":
+        outline: "change-view"
+        label: "ran"
+        action:
+            set_view: "c_ran"
+    "s_rang":
+        outline: "change-view"
+        label: "rang"
+        action:
+            set_view: "c_rang"
+    "s_rao":
+        outline: "change-view"
+        label: "rao"
+        action:
+            set_view: "c_rao"
+    "s_re":
+        outline: "change-view"
+        label: "re"
+        action:
+            set_view: "c_re"
+    "s_ren":
+        outline: "change-view"
+        label: "ren"
+        action:
+            set_view: "c_ren"
+    "s_reng":
+        outline: "change-view"
+        label: "reng"
+        action:
+            set_view: "c_reng"
+    "s_ri":
+        outline: "change-view"
+        label: "ri"
+        action:
+            set_view: "c_ri"
+    "s_rong":
+        outline: "change-view"
+        label: "rong"
+        action:
+            set_view: "c_rong"
+    "s_rou":
+        outline: "change-view"
+        label: "rou"
+        action:
+            set_view: "c_rou"
+    "s_ru":
+        outline: "change-view"
+        label: "ru"
+        action:
+            set_view: "c_ru"
+    "s_rua":
+        outline: "change-view"
+        label: "rua"
+        action:
+            set_view: "c_rua"
+    "s_ruan":
+        outline: "change-view"
+        label: "ruan"
+        action:
+            set_view: "c_ruan"
+    "s_rui":
+        outline: "change-view"
+        label: "rui"
+        action:
+            set_view: "c_rui"
+    "s_run":
+        outline: "change-view"
+        label: "run"
+        action:
+            set_view: "c_run"
+    "s_ruo":
+        outline: "change-view"
+        label: "ruo"
+        action:
+            set_view: "c_ruo"
+    "back_r":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_r"
+    "s_sa":
+        outline: "change-view"
+        label: "sa"
+        action:
+            set_view: "c_sa"
+    "s_sai":
+        outline: "change-view"
+        label: "sai"
+        action:
+            set_view: "c_sai"
+    "s_san":
+        outline: "change-view"
+        label: "san"
+        action:
+            set_view: "c_san"
+    "s_sang":
+        outline: "change-view"
+        label: "sang"
+        action:
+            set_view: "c_sang"
+    "s_sao":
+        outline: "change-view"
+        label: "sao"
+        action:
+            set_view: "c_sao"
+    "s_se":
+        outline: "change-view"
+        label: "se"
+        action:
+            set_view: "c_se"
+    "s_sen":
+        outline: "change-view"
+        label: "sen"
+        action:
+            set_view: "c_sen"
+    "s_seng":
+        outline: "change-view"
+        label: "seng"
+        action:
+            set_view: "c_seng"
+    "s_sha":
+        outline: "change-view"
+        label: "sha"
+        action:
+            set_view: "c_sha"
+    "s_shai":
+        outline: "change-view"
+        label: "shai"
+        action:
+            set_view: "c_shai"
+    "s_shan":
+        outline: "change-view"
+        label: "shan"
+        action:
+            set_view: "c_shan"
+    "s_shang":
+        outline: "change-view"
+        label: "shang"
+        action:
+            set_view: "c_shang"
+    "s_shao":
+        outline: "change-view"
+        label: "shao"
+        action:
+            set_view: "c_shao"
+    "s_she":
+        outline: "change-view"
+        label: "she"
+        action:
+            set_view: "c_she"
+    "s_shei":
+        outline: "change-view"
+        label: "shei"
+        action:
+            set_view: "c_shei"
+    "s_shen":
+        outline: "change-view"
+        label: "shen"
+        action:
+            set_view: "c_shen"
+    "s_sheng":
+        outline: "change-view"
+        label: "sheng"
+        action:
+            set_view: "c_sheng"
+    "s_shi":
+        outline: "change-view"
+        label: "shi"
+        action:
+            set_view: "c_shi"
+    "s_shou":
+        outline: "change-view"
+        label: "shou"
+        action:
+            set_view: "c_shou"
+    "s_shu":
+        outline: "change-view"
+        label: "shu"
+        action:
+            set_view: "c_shu"
+    "s_shua":
+        outline: "change-view"
+        label: "shua"
+        action:
+            set_view: "c_shua"
+    "s_shuai":
+        outline: "change-view"
+        label: "shuai"
+        action:
+            set_view: "c_shuai"
+    "s_shuan":
+        outline: "change-view"
+        label: "shuan"
+        action:
+            set_view: "c_shuan"
+    "s_shuang":
+        outline: "change-view"
+        label: "shuang"
+        action:
+            set_view: "c_shuang"
+    "s_shui":
+        outline: "change-view"
+        label: "shui"
+        action:
+            set_view: "c_shui"
+    "s_shun":
+        outline: "change-view"
+        label: "shun"
+        action:
+            set_view: "c_shun"
+    "s_shuo":
+        outline: "change-view"
+        label: "shuo"
+        action:
+            set_view: "c_shuo"
+    "s_si":
+        outline: "change-view"
+        label: "si"
+        action:
+            set_view: "c_si"
+    "s_song":
+        outline: "change-view"
+        label: "song"
+        action:
+            set_view: "c_song"
+    "s_sou":
+        outline: "change-view"
+        label: "sou"
+        action:
+            set_view: "c_sou"
+    "s_su":
+        outline: "change-view"
+        label: "su"
+        action:
+            set_view: "c_su"
+    "s_suan":
+        outline: "change-view"
+        label: "suan"
+        action:
+            set_view: "c_suan"
+    "s_sui":
+        outline: "change-view"
+        label: "sui"
+        action:
+            set_view: "c_sui"
+    "s_sun":
+        outline: "change-view"
+        label: "sun"
+        action:
+            set_view: "c_sun"
+    "s_suo":
+        outline: "change-view"
+        label: "suo"
+        action:
+            set_view: "c_suo"
+    "back_s":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_s"
+    "s_ta":
+        outline: "change-view"
+        label: "ta"
+        action:
+            set_view: "c_ta"
+    "s_tai":
+        outline: "change-view"
+        label: "tai"
+        action:
+            set_view: "c_tai"
+    "s_tan":
+        outline: "change-view"
+        label: "tan"
+        action:
+            set_view: "c_tan"
+    "s_tang":
+        outline: "change-view"
+        label: "tang"
+        action:
+            set_view: "c_tang"
+    "s_tao":
+        outline: "change-view"
+        label: "tao"
+        action:
+            set_view: "c_tao"
+    "s_te":
+        outline: "change-view"
+        label: "te"
+        action:
+            set_view: "c_te"
+    "s_tei":
+        outline: "change-view"
+        label: "tei"
+        action:
+            set_view: "c_tei"
+    "s_teng":
+        outline: "change-view"
+        label: "teng"
+        action:
+            set_view: "c_teng"
+    "s_ti":
+        outline: "change-view"
+        label: "ti"
+        action:
+            set_view: "c_ti"
+    "s_tian":
+        outline: "change-view"
+        label: "tian"
+        action:
+            set_view: "c_tian"
+    "s_tiao":
+        outline: "change-view"
+        label: "tiao"
+        action:
+            set_view: "c_tiao"
+    "s_tie":
+        outline: "change-view"
+        label: "tie"
+        action:
+            set_view: "c_tie"
+    "s_ting":
+        outline: "change-view"
+        label: "ting"
+        action:
+            set_view: "c_ting"
+    "s_tong":
+        outline: "change-view"
+        label: "tong"
+        action:
+            set_view: "c_tong"
+    "s_tou":
+        outline: "change-view"
+        label: "tou"
+        action:
+            set_view: "c_tou"
+    "s_tu":
+        outline: "change-view"
+        label: "tu"
+        action:
+            set_view: "c_tu"
+    "s_tuan":
+        outline: "change-view"
+        label: "tuan"
+        action:
+            set_view: "c_tuan"
+    "s_tui":
+        outline: "change-view"
+        label: "tui"
+        action:
+            set_view: "c_tui"
+    "s_tun":
+        outline: "change-view"
+        label: "tun"
+        action:
+            set_view: "c_tun"
+    "s_tuo":
+        outline: "change-view"
+        label: "tuo"
+        action:
+            set_view: "c_tuo"
+    "back_t":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_t"
+    "s_wa":
+        outline: "change-view"
+        label: "wa"
+        action:
+            set_view: "c_wa"
+    "s_wai":
+        outline: "change-view"
+        label: "wai"
+        action:
+            set_view: "c_wai"
+    "s_wan":
+        outline: "change-view"
+        label: "wan"
+        action:
+            set_view: "c_wan"
+    "s_wang":
+        outline: "change-view"
+        label: "wang"
+        action:
+            set_view: "c_wang"
+    "s_wei":
+        outline: "change-view"
+        label: "wei"
+        action:
+            set_view: "c_wei"
+    "s_wen":
+        outline: "change-view"
+        label: "wen"
+        action:
+            set_view: "c_wen"
+    "s_weng":
+        outline: "change-view"
+        label: "weng"
+        action:
+            set_view: "c_weng"
+    "s_wo":
+        outline: "change-view"
+        label: "wo"
+        action:
+            set_view: "c_wo"
+    "s_wu":
+        outline: "change-view"
+        label: "wu"
+        action:
+            set_view: "c_wu"
+    "back_w":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_w"
+    "s_xi":
+        outline: "change-view"
+        label: "xi"
+        action:
+            set_view: "c_xi"
+    "s_xia":
+        outline: "change-view"
+        label: "xia"
+        action:
+            set_view: "c_xia"
+    "s_xian":
+        outline: "change-view"
+        label: "xian"
+        action:
+            set_view: "c_xian"
+    "s_xiang":
+        outline: "change-view"
+        label: "xiang"
+        action:
+            set_view: "c_xiang"
+    "s_xiao":
+        outline: "change-view"
+        label: "xiao"
+        action:
+            set_view: "c_xiao"
+    "s_xie":
+        outline: "change-view"
+        label: "xie"
+        action:
+            set_view: "c_xie"
+    "s_xin":
+        outline: "change-view"
+        label: "xin"
+        action:
+            set_view: "c_xin"
+    "s_xing":
+        outline: "change-view"
+        label: "xing"
+        action:
+            set_view: "c_xing"
+    "s_xiong":
+        outline: "change-view"
+        label: "xiong"
+        action:
+            set_view: "c_xiong"
+    "s_xiu":
+        outline: "change-view"
+        label: "xiu"
+        action:
+            set_view: "c_xiu"
+    "s_xu":
+        outline: "change-view"
+        label: "xu"
+        action:
+            set_view: "c_xu"
+    "s_xuan":
+        outline: "change-view"
+        label: "xuan"
+        action:
+            set_view: "c_xuan"
+    "s_xue":
+        outline: "change-view"
+        label: "xue"
+        action:
+            set_view: "c_xue"
+    "s_xun":
+        outline: "change-view"
+        label: "xun"
+        action:
+            set_view: "c_xun"
+    "back_x":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_x"
+    "s_ya":
+        outline: "change-view"
+        label: "ya"
+        action:
+            set_view: "c_ya"
+    "s_yan":
+        outline: "change-view"
+        label: "yan"
+        action:
+            set_view: "c_yan"
+    "s_yang":
+        outline: "change-view"
+        label: "yang"
+        action:
+            set_view: "c_yang"
+    "s_yao":
+        outline: "change-view"
+        label: "yao"
+        action:
+            set_view: "c_yao"
+    "s_ye":
+        outline: "change-view"
+        label: "ye"
+        action:
+            set_view: "c_ye"
+    "s_yi":
+        outline: "change-view"
+        label: "yi"
+        action:
+            set_view: "c_yi"
+    "s_yin":
+        outline: "change-view"
+        label: "yin"
+        action:
+            set_view: "c_yin"
+    "s_ying":
+        outline: "change-view"
+        label: "ying"
+        action:
+            set_view: "c_ying"
+    "s_yo":
+        outline: "change-view"
+        label: "yo"
+        action:
+            set_view: "c_yo"
+    "s_yong":
+        outline: "change-view"
+        label: "yong"
+        action:
+            set_view: "c_yong"
+    "s_you":
+        outline: "change-view"
+        label: "you"
+        action:
+            set_view: "c_you"
+    "s_yu":
+        outline: "change-view"
+        label: "yu"
+        action:
+            set_view: "c_yu"
+    "s_yuan":
+        outline: "change-view"
+        label: "yuan"
+        action:
+            set_view: "c_yuan"
+    "s_yue":
+        outline: "change-view"
+        label: "yue"
+        action:
+            set_view: "c_yue"
+    "s_yun":
+        outline: "change-view"
+        label: "yun"
+        action:
+            set_view: "c_yun"
+    "back_y":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_y"
+    "s_za":
+        outline: "change-view"
+        label: "za"
+        action:
+            set_view: "c_za"
+    "s_zai":
+        outline: "change-view"
+        label: "zai"
+        action:
+            set_view: "c_zai"
+    "s_zan":
+        outline: "change-view"
+        label: "zan"
+        action:
+            set_view: "c_zan"
+    "s_zang":
+        outline: "change-view"
+        label: "zang"
+        action:
+            set_view: "c_zang"
+    "s_zao":
+        outline: "change-view"
+        label: "zao"
+        action:
+            set_view: "c_zao"
+    "s_ze":
+        outline: "change-view"
+        label: "ze"
+        action:
+            set_view: "c_ze"
+    "s_zei":
+        outline: "change-view"
+        label: "zei"
+        action:
+            set_view: "c_zei"
+    "s_zen":
+        outline: "change-view"
+        label: "zen"
+        action:
+            set_view: "c_zen"
+    "s_zeng":
+        outline: "change-view"
+        label: "zeng"
+        action:
+            set_view: "c_zeng"
+    "s_zha":
+        outline: "change-view"
+        label: "zha"
+        action:
+            set_view: "c_zha"
+    "s_zhai":
+        outline: "change-view"
+        label: "zhai"
+        action:
+            set_view: "c_zhai"
+    "s_zhan":
+        outline: "change-view"
+        label: "zhan"
+        action:
+            set_view: "c_zhan"
+    "s_zhang":
+        outline: "change-view"
+        label: "zhang"
+        action:
+            set_view: "c_zhang"
+    "s_zhao":
+        outline: "change-view"
+        label: "zhao"
+        action:
+            set_view: "c_zhao"
+    "s_zhe":
+        outline: "change-view"
+        label: "zhe"
+        action:
+            set_view: "c_zhe"
+    "s_zhei":
+        outline: "change-view"
+        label: "zhei"
+        action:
+            set_view: "c_zhei"
+    "s_zhen":
+        outline: "change-view"
+        label: "zhen"
+        action:
+            set_view: "c_zhen"
+    "s_zheng":
+        outline: "change-view"
+        label: "zheng"
+        action:
+            set_view: "c_zheng"
+    "s_zhi":
+        outline: "change-view"
+        label: "zhi"
+        action:
+            set_view: "c_zhi"
+    "s_zhong":
+        outline: "change-view"
+        label: "zhong"
+        action:
+            set_view: "c_zhong"
+    "s_zhou":
+        outline: "change-view"
+        label: "zhou"
+        action:
+            set_view: "c_zhou"
+    "s_zhu":
+        outline: "change-view"
+        label: "zhu"
+        action:
+            set_view: "c_zhu"
+    "s_zhua":
+        outline: "change-view"
+        label: "zhua"
+        action:
+            set_view: "c_zhua"
+    "s_zhuai":
+        outline: "change-view"
+        label: "zhuai"
+        action:
+            set_view: "c_zhuai"
+    "s_zhuan":
+        outline: "change-view"
+        label: "zhuan"
+        action:
+            set_view: "c_zhuan"
+    "s_zhuang":
+        outline: "change-view"
+        label: "zhuang"
+        action:
+            set_view: "c_zhuang"
+    "s_zhui":
+        outline: "change-view"
+        label: "zhui"
+        action:
+            set_view: "c_zhui"
+    "s_zhun":
+        outline: "change-view"
+        label: "zhun"
+        action:
+            set_view: "c_zhun"
+    "s_zhuo":
+        outline: "change-view"
+        label: "zhuo"
+        action:
+            set_view: "c_zhuo"
+    "s_zi":
+        outline: "change-view"
+        label: "zi"
+        action:
+            set_view: "c_zi"
+    "s_zong":
+        outline: "change-view"
+        label: "zong"
+        action:
+            set_view: "c_zong"
+    "s_zou":
+        outline: "change-view"
+        label: "zou"
+        action:
+            set_view: "c_zou"
+    "s_zu":
+        outline: "change-view"
+        label: "zu"
+        action:
+            set_view: "c_zu"
+    "s_zuan":
+        outline: "change-view"
+        label: "zuan"
+        action:
+            set_view: "c_zuan"
+    "s_zui":
+        outline: "change-view"
+        label: "zui"
+        action:
+            set_view: "c_zui"
+    "s_zun":
+        outline: "change-view"
+        label: "zun"
+        action:
+            set_view: "c_zun"
+    "s_zuo":
+        outline: "change-view"
+        label: "zuo"
+        action:
+            set_view: "c_zuo"
+    "back_z":
+        outline: "change-view"
+        label: "返回"
+        action:
+            set_view: "p_z"

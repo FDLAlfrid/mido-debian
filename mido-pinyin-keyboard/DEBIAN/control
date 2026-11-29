@@ -1,0 +1,11 @@
+Package: mido-pinyin-keyboard
+Version: 0.1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: squeekboard
+Maintainer: Alfrid <alfrid@qq.com>
+Description: Chinese candidate keyboard for Phosh squeekboard
+ Installs a custom squeekboard layout generated from mido-pinyin's local
+ dictionary. Tap pinyin initials, then a syllable, then a Chinese character;
+ squeekboard submits the text directly, so no ibus panel is needed.
