@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=网页应用
-Comment=DeepSeek / WorkBuddy / Bilibili 轻量网页应用
-Exec=/usr/local/bin/webapp-launcher
-Icon=webapp-launcher
-Terminal=false
-Categories=Network;
