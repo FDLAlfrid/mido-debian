@@ -1,0 +1,14 @@
+[Unit]
+Description=mido clipboard receiver (PC-to-phone text)
+After=graphical.target
+Wants=graphical.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/lib/mido-clipboard/server.py
+Environment=WAYLAND_DISPLAY=wayland-0
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=graphical.target

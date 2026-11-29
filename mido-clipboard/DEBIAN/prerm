@@ -1,0 +1,3 @@
+#!/bin/sh
+systemctl disable --now mido-clipboard.service || true
+exit 0

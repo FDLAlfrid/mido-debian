@@ -1,0 +1,10 @@
+Package: mido-deepseek
+Version: 0.1.0
+Section: web
+Priority: optional
+Architecture: all
+Depends: python3, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1
+Maintainer: Alfrid <alfrid@qq.com>
+Description: mido touch DeepSeek web client
+ Standalone WebKitGTK window for chat.deepseek.com with persistent login,
+ mobile user agent and software-rendering fallbacks for Adreno GPUs.

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=拼音选字
+Comment=本地拼音转中文，点选后复制粘贴
+Exec=/usr/local/bin/mido-pinyin
+Icon=input-keyboard
+Terminal=false
+Categories=Utility;
+StartupNotify=true

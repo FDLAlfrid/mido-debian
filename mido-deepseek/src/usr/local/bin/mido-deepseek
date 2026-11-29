@@ -1,0 +1,6 @@
+#!/bin/sh
+# 渲染回退：Adreno 506 上 DMABUF 会让 WebKit 透明空白
+export WEBKIT_DISABLE_DMABUF_RENDERER=1
+export WEBKIT_DISABLE_COMPOSITING_MODE=1
+export GSK_RENDERER=cairo
+exec /usr/bin/python3 /usr/local/lib/mido-deepseek/gui.py

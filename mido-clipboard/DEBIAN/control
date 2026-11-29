@@ -1,0 +1,12 @@
+Package: mido-clipboard
+Version: 0.1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3, wl-clipboard
+Maintainer: Alfrid <alfrid@qq.com>
+Description: mido clipboard bridge
+ Runs a tiny HTTP service on the phone (port 8777). Open the phone IP
+ in any PC browser, type Chinese with the PC IME, press send and the
+ text lands in the phone clipboard for long-press paste. Solves Chinese
+ text entry on Phosh where no native pinyin keyboard exists.

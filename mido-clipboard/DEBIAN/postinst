@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+systemctl daemon-reload
+systemctl enable --now mido-clipboard.service
+echo "mido-clipboard 已启动，PC 浏览器打开 http://<手机IP>:8777 发送文字"

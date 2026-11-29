@@ -1,0 +1,10 @@
+Package: mido-pinyin
+Version: 0.1.2
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3, python3-gi, gir1.2-gtk-3.0
+Maintainer: Alfrid <alfrid@qq.com>
+Description: mido local pinyin character picker
+ Offline GTK panel: type pinyin, tap candidate Hanzi/words to build text,
+ copy to clipboard and paste anywhere. No network, no IME framework needed.

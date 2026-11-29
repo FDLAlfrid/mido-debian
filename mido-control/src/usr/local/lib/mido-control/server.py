@@ -20,10 +20,20 @@ DEFAULT = {
     "interval": "30",
 }
 
-CAP = "/sys/class/power_supply/qcom-battery/capacity"
-STATUS = "/sys/class/power_supply/qcom-battery/status"
-LIMIT = "/sys/class/power_supply/qcom-smbchg-usb/input_current_limit"
+BAT_DIR = "/sys/class/power_supply/qcom-battery"
+USB_DIR = "/sys/class/power_supply/qcom-smbchg-usb"
+CAP = BAT_DIR + "/capacity"
+STATUS = BAT_DIR + "/status"
+CURRENT = BAT_DIR + "/current_now"
+VOLTAGE = BAT_DIR + "/voltage_now"
+POWER = BAT_DIR + "/power_now"
+LIMIT = USB_DIR + "/input_current_limit"
+ONLINE = USB_DIR + "/online"
+CHARGE_LOG = "/var/log/mido-charge-history.log"
 SOURCE_FILES = ["/etc/apt/sources.list"]
+HISTORY = []          # 最近 12 小时的采样: {t, cap, cur, st}
+HISTORY_LOCK = threading.Lock()
+_SVC_CACHE = {"t": 0, "active": False}
 
 
 def log(msg):
@@ -90,13 +100,98 @@ def syswrite(path, value):
         f.write(str(value))
 
 
+def sysnum(path):
+    try:
+        return int(float(sysread(path, "0")))
+    except Exception:
+        return 0
+
+
+def charge_fix_active():
+    """缓存查询 charge-fix.service 是否在运行（它会每秒覆写电流限值）。"""
+    now = time.time()
+    if now - _SVC_CACHE["t"] < 60:
+        return _SVC_CACHE["active"]
+    active = False
+    try:
+        r = subprocess.run(["systemctl", "is-active", "charge-fix.service"],
+                           capture_output=True, text=True, timeout=3)
+        active = r.stdout.strip() == "active"
+    except Exception:
+        pass
+    _SVC_CACHE["t"] = now
+    _SVC_CACHE["active"] = active
+    return active
+
+
+def charge_summary():
+    """根据实测电流判断是否在充电，并计算近 10 分钟电量变化。"""
+    cap = sysnum(CAP)
+    cur = sysnum(CURRENT)
+    st = sysread(STATUS)
+    online = sysnum(ONLINE) > 0
+    if cur > 1000:
+        flow = "charging"
+    elif online and cap >= 100:
+        flow = "full"
+    elif online:
+        flow = "idle"
+    else:
+        flow = "unplugged"
+    trend = None
+    with HISTORY_LOCK:
+        samples = list(HISTORY)
+    if samples:
+        now = samples[-1]["t"]
+        old = next((s for s in samples if now - s["t"] >= 600), samples[0])
+        if old is not None and samples[-1]["t"] > old["t"]:
+            trend = {
+                "minutes": round((samples[-1]["t"] - old["t"]) / 60.0, 1),
+                "delta": samples[-1]["cap"] - old["cap"],
+                "samples": len(samples),
+            }
+    return {
+        "current_now": cur,
+        "voltage_now": sysnum(VOLTAGE),
+        "power_now": sysnum(POWER),
+        "charger_online": online,
+        "flow": flow,
+        "trend": trend,
+        "charge_fix": charge_fix_active(),
+    }
+
+
+def charge_monitor_loop():
+    """每 30 秒记录一次真实电流与电量，用于趋势判断和事后核对。"""
+    while True:
+        try:
+            row = {
+                "t": int(time.time()),
+                "cap": sysnum(CAP),
+                "cur": sysnum(CURRENT),
+                "st": sysread(STATUS),
+                "limit": sysnum(LIMIT),
+            }
+            with HISTORY_LOCK:
+                HISTORY.append(row)
+                if len(HISTORY) > 1440:
+                    del HISTORY[:len(HISTORY) - 1440]
+            with open(CHARGE_LOG, "a") as f:
+                f.write("%s cap=%s cur=%s st=%s limit=%s\n" %
+                        (time.strftime("%F %T", time.localtime(row["t"])),
+                         row["cap"], row["cur"], row["st"], row["limit"]))
+        except Exception as e:
+            log("charge_monitor: %s" % e)
+        time.sleep(30)
+
+
 def get_status():
     bl = backlight_path()
     br = mx = None
     if bl:
         br = sysread(os.path.join(bl, "brightness"))
         mx = sysread(os.path.join(bl, "max_brightness"))
-    return {
+    d = {
         "capacity": sysread(CAP),
         "status": sysread(STATUS),
         "limit": sysread(LIMIT),
@@ -104,6 +199,8 @@ def get_status():
         "max_brightness": mx,
         "config": load_conf(),
     }
+    d.update(charge_summary())
+    return d
 
 
 def charge_loop():
@@ -243,6 +340,10 @@ class Handler(BaseHTTPRequestHandler):
             self.reply({"ok": True, "data": list_apps()})
         elif p == "/sources":
             self.reply({"ok": True, "data": list_sources()})
+        elif p == "/charge-history":
+            with HISTORY_LOCK:
+                data = list(HISTORY[-120:])
+            self.reply({"ok": True, "data": data})
         else:
             self.reply({"ok": False, "error": "not found"}, 404)
 
@@ -330,6 +431,7 @@ def main():
         with open(TOKEN, "w") as f:
             f.write("mido-control")
     threading.Thread(target=charge_loop, daemon=True).start()
+    threading.Thread(target=charge_monitor_loop, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     log("listening on 127.0.0.1:%d" % PORT)
     srv.serve_forever()

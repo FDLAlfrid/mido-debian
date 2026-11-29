@@ -29,6 +29,10 @@ gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
 update-desktop-database /usr/share/applications 2>/dev/null || true
 systemctl daemon-reload 2>/dev/null || true
 systemctl enable --now mido-control.service 2>/dev/null || true
+# 升级时必须重启后台，否则新代码不会生效
+if systemctl is-active --quiet mido-control.service 2>/dev/null; then
+    systemctl restart mido-control.service 2>/dev/null || true
+fi
 
 echo "mido-control installed. Run 'mido-control' from app drawer or terminal."
 exit 0

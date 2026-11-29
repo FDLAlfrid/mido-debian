@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DeepSeek
+Comment=mido 触屏 DeepSeek 客户端
+Exec=mido-deepseek
+Icon=mido-deepseek
+Terminal=false
+Categories=Network;

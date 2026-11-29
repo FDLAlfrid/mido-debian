@@ -183,9 +183,22 @@ class App(Gtk.Window):
         c = r.get("config", {})
         self.lbl_bat = Gtk.Label(label="电量: %s%%   状态: %s" %
                                  (r.get("capacity", "?"), r.get("status", "?")))
-        self.lbl_cur = Gtk.Label(label="当前输入电流: %s µA" % r.get("limit", "?"))
-        v.pack_start(self.lbl_bat, False, False, 0)
-        v.pack_start(self.lbl_cur, False, False, 0)
+        self.lbl_bat.set_name("big")
+        self.lbl_flow = Gtk.Label(label="正在读取实测电流...")
+        self.lbl_flow.set_name("flow")
+        self.lbl_cur = Gtk.Label(label="写入的电流限值: %s µA" % r.get("limit", "?"))
+        self.lbl_detail = Gtk.Label(label="")
+        self.lbl_trend = Gtk.Label(label="")
+        self.lbl_warn = Gtk.Label(label="")
+        self.lbl_warn.set_line_wrap(True)
+        for w in (self.lbl_bat, self.lbl_flow, self.lbl_cur,
+                  self.lbl_detail, self.lbl_trend, self.lbl_warn):
+            w.set_xalign(0)
+            v.pack_start(w, False, False, 0)
+
+        v.pack_start(Gtk.Label(
+            label="判断依据看「实测电流」：系统状态 Full 也可能只是电量计误判。",
+            xalign=0), False, False, 0)
 
         # 快捷档位：一键设为"平时电流"并立即应用
         v.pack_start(Gtk.Label(label="<b>平时电流快捷档（点击立即生效）</b>",
@@ -541,8 +554,34 @@ class App(Gtk.Window):
         r = api("/status")
         if r.get("ok"):
             d = r["data"]
-            self.lbl_bat.set_label("电量: %s%%   状态: %s" % (d.get("capacity", "?"), d.get("status", "?")))
-            self.lbl_cur.set_label("当前输入电流: %s µA" % d.get("limit", "?"))
+            cap = d.get("capacity", "?")
+            self.lbl_bat.set_label("电量: %s%%   状态: %s" % (cap, d.get("status", "?")))
+            self.lbl_cur.set_label("写入的电流限值: %s µA（这是设置值，不是实测）" %
+                                   d.get("limit", "?"))
+            flow = d.get("flow")
+            cur = d.get("current_now", 0)
+            ma = cur / 1000.0 if isinstance(cur, int) else 0
+            flow_text = {
+                "charging": ("<b>正在充电</b>  实测电流 +%.0f mA" % ma, "#e57373"),
+                "full": ("已充满或已停止充电  实测电流 +%.0f mA" % ma, "#81c784"),
+                "idle": ("已插电源但未进电  实测电流 +%.0f mA" % ma, "#ffb74d"),
+                "unplugged": ("未插电源（放电中）  实测电流 %+.0f mA" % ma, "#90a4ae"),
+            }.get(flow, ("实测电流: %s µA" % cur, "#ffffff"))
+            self.lbl_flow.set_markup('<span foreground="%s">%s</span>' % flow_text)
+            volt = d.get("voltage_now", 0) / 1000000.0
+            self.lbl_detail.set_label(
+                "电池电压 %.2f V   电源插入: %s   系统状态: %s" %
+                (volt, "是" if d.get("charger_online") else "否", d.get("status", "?")))
+            t = d.get("trend")
+            self.lbl_trend.set_label(
+                "近 %.0f 分钟电量变化: %+d%%（%d 次采样）" %
+                (t["minutes"], t["delta"], t["samples"]) if t else "正在积累电量采样...")
+            if d.get("charge_fix"):
+                self.lbl_warn.set_markup(
+                    '<span foreground="#ffb74d">注意：charge-fix.service 正在每秒覆写电流限值，'
+                    '本页的档位设置会被它覆盖。要停用：sudo systemctl disable --now charge-fix.service</span>')
+            else:
+                self.lbl_warn.set_label("")
         return True
 
 
@@ -566,6 +605,7 @@ def main():
             "gtk-application-prefer-dark-theme", True)
     css = b"""
     .big { font-size: 42px; }
+    .flow { font-size: 24px; font-weight: bold; }
     button { font-size: 19px; min-height: 56px; }
     entry { font-size: 18px; }
     label { font-size: 17px; }

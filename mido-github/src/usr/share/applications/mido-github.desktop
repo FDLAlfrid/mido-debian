@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=GitHub
+Comment=mido 触屏 GitHub 仓库浏览与下载
+Exec=mido-github
+Icon=mido-github
+Terminal=false
+Categories=Network;Development;
