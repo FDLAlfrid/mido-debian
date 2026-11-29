@@ -20,11 +20,23 @@ def log(msg):
         pass
 
 
-log("=== start 0.3.3 ===")
-# Adreno 506 上 DMABUF 渲染可能透明：软件渲染回退，导入 GTK 之前设置
-os.environ.setdefault("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
-os.environ.setdefault("WEBKIT_DISABLE_COMPOSITING_MODE", "1")
-os.environ.setdefault("GSK_RENDERER", "cairo")
+log("=== start 0.3.4 ===")
+# 渲染模式：默认硬件加速。早期误判透明空白是 Adreno 问题加的软件回退
+# 会让 WebKit 走纯 CPU 渲染，点击/输入延迟数秒像卡死。真因其实是 realize 前
+# maximize（已修），默认不再强制回退。若透明空白复发，可写配置文件切回：
+#   mkdir -p ~/.config/mido-deepseek && echo software > ~/.config/mido-deepseek/render-mode
+RENDER_CONF = os.path.expanduser("~/.config/mido-deepseek/render-mode")
+try:
+    render_mode = open(RENDER_CONF).read().strip().lower()
+except Exception:
+    render_mode = ""
+if render_mode == "software":
+    os.environ["WEBKIT_DISABLE_DMABUF_RENDERER"] = "1"
+    os.environ["WEBKIT_DISABLE_COMPOSITING_MODE"] = "1"
+    os.environ["GSK_RENDERER"] = "cairo"
+    log("render mode: software (forced by config)")
+else:
+    log("render mode: hardware (default)")
 
 try:
     import gi
@@ -69,8 +81,17 @@ class App(Gtk.Window):
             log("webview created with default context")
         st = self.view.get_settings()
         st.set_user_agent(UA)
-        st.set_enable_smooth_scrolling(True)
-        st.set_enable_javascript(True)
+        # 轻量模式：关掉滚动特效降低渲染负担；JavaScript 必须开否则页面不可用。
+        # 方法名在不同 WebKitGTK 版本有差异，逐个 try 避免某个不存在就崩溃。
+        def try_set(obj, name, val):
+            try:
+                getattr(obj, name)(val)
+            except Exception:
+                log("settings skip " + name)
+        try_set(st, "set_enable_smooth_scrolling", False)
+        try_set(st, "set_enable_javascript", True)
+        try_set(st, "set_enable_accelerated_2d_canvas", False)
+        try_set(st, "set_enable_webaudio", False)
         self.view.set_zoom_level(1.15)
         # 触屏下 WebView 默认可能拿不到键盘焦点，导致光标不出现、无法输入。
         # 显式声明可聚焦，并在 realize / 页面加载完成后抓取焦点。
@@ -134,6 +155,34 @@ class App(Gtk.Window):
             pass
         return False
 
+    def focus_login_field(self):
+        """用 JS 聚焦登录输入框，唤起软键盘；只在检测到手机号/验证码框时执行。"""
+        js = """
+        (function(){
+          var ins = document.querySelectorAll('input');
+          var target = null;
+          for (var i=0;i<ins.length;i++){
+            var e=ins[i], t=(e.type||'').toLowerCase(), ph=e.placeholder||'';
+            if (e.offsetWidth>0 && e.offsetHeight>0 &&
+                (t==='tel' || /手机|phone|mobile|验证码|code|verification/i.test(ph))){
+              target=e; break;
+            }
+          }
+          if (target){ target.focus(); target.click(); return 'focused:'+(target.placeholder||target.type); }
+          return 'no-login-field';
+        })();
+        """
+        def done(result, *_):
+            try:
+                val = result.get_js_value() if hasattr(result, "get_js_value") else result
+                log("js focus: " + str(val)[:120])
+            except Exception:
+                pass
+        try:
+            self.view.run_javascript(js, None, done, None)
+        except Exception:
+            log("js focus skip:\n" + traceback.format_exc())
+
     def on_load(self, view, event):
         if event == WebKit2.LoadEvent.STARTED:
             self.status.set_label("正在加载 ...")
@@ -143,6 +192,9 @@ class App(Gtk.Window):
             log("load FINISHED")
             # 页面重载后焦点会丢，延迟再抓一次
             GLib.timeout_add(300, lambda: (self._focus(), False)[1])
+            # 登录页常见症状：输入框点了没光标、软键盘不弹。用 JS 主动 focus
+            # 手机号/验证码输入框，触发 WebKit 通知系统弹出输入法。
+            GLib.timeout_add(1200, lambda: (self.focus_login_field(), False)[1])
         elif event == WebKit2.LoadEvent.FAILED:
             self.status.set_label("加载失败 · 点刷新重试，或检查网络")
             log("load FAILED")
