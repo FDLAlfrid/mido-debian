@@ -8,7 +8,7 @@ import os, io, tarfile, gzip, struct, tempfile, shutil
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 DEBIAN = os.path.join(ROOT, "DEBIAN")
-OUT = os.path.join(ROOT, "mido-bili_0.3.0_all.deb")
+OUT = os.path.join(ROOT, "mido-bili_0.4.0_all.deb")
 EXEC_FILES = {"gui.py", "mido-bili"}
 
 

@@ -12,6 +12,7 @@ import urllib.request
 import bili_search
 import bili_login
 import bili_player
+import bili_social
 import qrcode
 import io, time
 
@@ -174,6 +175,9 @@ class App(Gtk.Window):
         self.add(box)
         self.cid = self.statusbar.get_context_id("m")
         self.page_search()
+        self.page_comments()
+        self.page_history()
+        self.page_fav()
         self.page_downloads()
         self.page_settings()
         self.connect("destroy", Gtk.main_quit)
@@ -337,9 +341,24 @@ class App(Gtk.Window):
         v.pack_start(dv, False, False, 0)
         sw.add(v)
         box.pack_start(sw, True, True, 0)
+        # 详情页直接跳评论/播放，省得手抄 BV 号
+        actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        bcomment = Gtk.Button(label="看评论")
+        bcomment.connect("clicked", lambda b, bv=it.get("bvid", ""): self.goto_comments(bv))
+        bcomment.set_size_request(-1, 56)
+        actions.pack_start(bcomment, True, True, 0)
+        box.pack_start(actions, False, False, 0)
         box.show_all()
         dlg.run()
         dlg.destroy()
+
+    def goto_comments(self, bvid):
+        """从详情页跳到评论页并自动加载。"""
+        if not bvid:
+            return
+        self.comment_entry.set_text(bvid)
+        self.notebook.set_current_page(1)   # 评论页
+        self.on_load_comments(None)
 
     # ---------- 播放 ----------
     def play(self, url, title="", bvid=""):
@@ -385,6 +404,334 @@ class App(Gtk.Window):
             self.msg("已启动 %s 播放" % ("Celluloid" if use_cell else "mpv"))
         except Exception as e:
             self.msg("播放失败：%s" % e)
+
+    # ---------- 通用：视频列表行（历史/收藏共用） ----------
+    def video_row(self, it, meta_text=""):
+        """构造一个带封面+标题+播放按钮的视频行，返回 (row, img)。"""
+        row = Gtk.ListBoxRow()
+        h = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        h.set_border_width(6)
+        img = Gtk.Image()
+        img.set_from_pixbuf(placeholder_pixbuf())
+        img.set_size_request(150, 94)
+        h.pack_start(img, False, False, 0)
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        v.set_hexpand(True)
+        title = Gtk.Label(label=it.get("title", ""))
+        title.set_halign(Gtk.Align.START)
+        title.set_ellipsize(3)
+        title.set_max_width_chars(20)
+        title.set_line_wrap(True)
+        title.set_lines(2)
+        meta = Gtk.Label(label=meta_text or it.get("up", ""))
+        meta.set_halign(Gtk.Align.START)
+        meta.set_ellipsize(3)
+        meta.set_opacity(0.65)
+        v.pack_start(title, False, False, 0)
+        v.pack_start(meta, False, False, 0)
+        h.pack_start(v, True, True, 0)
+        bplay = Gtk.Button(label="播放")
+        bplay.set_size_request(72, 48)
+        bplay.connect("clicked", lambda b, u=it.get("url", ""), t=it.get("title", ""),
+                      vd=it.get("bvid", ""): self.play(u, t, vd))
+        h.pack_start(bplay, False, False, 0)
+        row.add(h)
+        if it.get("thumb"):
+            def got_thumb(path, img=img):
+                if path:
+                    try:
+                        img.set_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size(path, 150, 94))
+                    except Exception:
+                        pass
+            fetch_thumb(it["thumb"], got_thumb)
+        return row, img
+
+    # ---------- 评论页 ----------
+    def page_comments(self):
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        v.set_border_width(10)
+        h = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.comment_entry = Gtk.Entry()
+        self.comment_entry.set_placeholder_text("输入 BV 号，如 BV1xx411c7mD")
+        self.comment_entry.connect("activate", self.on_load_comments)
+        b = Gtk.Button(label="看评论")
+        b.connect("clicked", self.on_load_comments)
+        h.pack_start(self.comment_entry, True, True, 0)
+        h.pack_start(b, False, False, 0)
+        v.pack_start(h, False, False, 0)
+
+        self.comment_state = Gtk.Label(label="")
+        self.comment_state.set_halign(Gtk.Align.START)
+        v.pack_start(self.comment_state, False, False, 0)
+
+        self.comment_list = Gtk.ListBox()
+        self.comment_list.set_selection_mode(Gtk.SelectionMode.NONE)
+        sw = Gtk.ScrolledWindow()
+        sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        sw.set_overlay_scrolling(False)
+        sw.add(self.comment_list)
+        sw.set_vexpand(True)
+        v.pack_start(sw, True, True, 0)
+
+        bh = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.b_more_comments = Gtk.Button(label="加载更多评论")
+        self.b_more_comments.connect("clicked", self.on_more_comments)
+        self.b_more_comments.set_sensitive(False)
+        bh.pack_start(self.b_more_comments, True, True, 0)
+        v.pack_start(bh, False, False, 0)
+        self._comment_next = ""
+        self._comment_aid = 0
+        self.tab(v, "评论")
+
+    def on_load_comments(self, w):
+        bvid = self.comment_entry.get_text().strip()
+        if not bvid:
+            self.msg("请输入 BV 号")
+            return
+        if not bvid.upper().startswith("BV"):
+            bvid = bvid  # 允许直接粘完整链接串，后面正则提取
+        m = re.search(r"BV[0-9A-Za-z]+", bvid)
+        bvid = m.group(0) if m else bvid
+        self.comment_state.set_label("正在获取评论…")
+        self._comment_next = ""
+
+        def work():
+            try:
+                aid = bili_social.aid_from_bvid(bvid)
+                if not aid:
+                    raise RuntimeError("找不到该视频，请检查 BV 号")
+                cs, nxt = bili_social.comments(aid)
+                GLib.idle_add(self.on_comments_done, aid, cs, nxt, None)
+            except Exception as e:
+                GLib.idle_add(self.on_comments_done, 0, [], "", str(e))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def on_more_comments(self, w):
+        if not self._comment_aid or not self._comment_next:
+            return
+        self.comment_state.set_label("加载更多评论…")
+
+        def work():
+            try:
+                cs, nxt = bili_social.comments(self._comment_aid, self._comment_next)
+                GLib.idle_add(self.on_comments_done, self._comment_aid, cs, nxt, None, True)
+            except Exception as e:
+                GLib.idle_add(self.msg, "加载失败：%s" % e)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def on_comments_done(self, aid, items, nxt, err, append=False):
+        if err:
+            self.comment_state.set_label("获取失败：%s" % err)
+            self.b_more_comments.set_sensitive(False)
+            return False
+        if not append:
+            for c in self.comment_list.get_children():
+                self.comment_list.remove(c)
+            self._comment_aid = aid
+        for c in items:
+            row = Gtk.ListBoxRow()
+            vb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            vb.set_border_width(8)
+            head = Gtk.Label(label="%s  ·  %s赞" % (
+                c["user"], fmt_count(c.get("like", 0))))
+            head.set_halign(Gtk.Align.START)
+            head.set_opacity(0.7)
+            txt = Gtk.Label(label=c["text"] or "（无文字）")
+            txt.set_halign(Gtk.Align.START)
+            txt.set_line_wrap(True)
+            vb.pack_start(head, False, False, 0)
+            vb.pack_start(txt, False, False, 0)
+            row.add(vb)
+            self.comment_list.add(row)
+            row.show_all()
+        self.comment_state.set_label("已加载 %d 条评论" % len(self.comment_list.get_children()))
+        self._comment_next = nxt
+        self.b_more_comments.set_sensitive(bool(nxt))
+        return False
+
+    # ---------- 历史页 ----------
+    def page_history(self):
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        v.set_border_width(10)
+        h = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        b = Gtk.Button(label="刷新观看历史")
+        b.connect("clicked", self.on_load_history)
+        b.set_size_request(-1, 56)
+        h.pack_start(b, True, True, 0)
+        self.b_more_history = Gtk.Button(label="更多")
+        self.b_more_history.connect("clicked", self.on_more_history)
+        self.b_more_history.set_sensitive(False)
+        h.pack_start(self.b_more_history, False, False, 0)
+        v.pack_start(h, False, False, 0)
+
+        self.history_state = Gtk.Label(label="登录后点「刷新观看历史」")
+        self.history_state.set_halign(Gtk.Align.START)
+        v.pack_start(self.history_state, False, False, 0)
+
+        self.history_list = Gtk.ListBox()
+        self.history_list.set_selection_mode(Gtk.SelectionMode.NONE)
+        sw = Gtk.ScrolledWindow()
+        sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        sw.set_overlay_scrolling(False)
+        sw.add(self.history_list)
+        sw.set_vexpand(True)
+        v.pack_start(sw, True, True, 0)
+        self._history_cur = {}
+        self.tab(v, "历史")
+
+    def on_load_history(self, w):
+        self.history_state.set_label("正在获取历史…")
+        self._history_cur = {}
+        def work():
+            try:
+                items, cur = bili_social.history()
+                GLib.idle_add(self.on_history_done, items, cur, None)
+            except Exception as e:
+                GLib.idle_add(self.on_history_done, [], {}, str(e))
+        threading.Thread(target=work, daemon=True).start()
+
+    def on_more_history(self, w):
+        cur = self._history_cur
+        if not cur:
+            return
+        self.history_state.set_label("加载更多…")
+        def work():
+            try:
+                items, nc = bili_social.history(cur.get("max", 0), cur.get("business", ""))
+                GLib.idle_add(self.on_history_done, items, nc, None, True)
+            except Exception as e:
+                GLib.idle_add(self.msg, "加载失败：%s" % e)
+        threading.Thread(target=work, daemon=True).start()
+
+    def on_history_done(self, items, cur, err, append=False):
+        if err:
+            self.history_state.set_label("获取失败：%s" % err)
+            self.b_more_history.set_sensitive(False)
+            return False
+        if not append:
+            for c in self.history_list.get_children():
+                self.history_list.remove(c)
+        for it in items:
+            when = time.strftime("%m-%d %H:%M", time.localtime(it["view_at"])) if it["view_at"] else ""
+            meta = " · ".join(x for x in (it.get("up", ""), when) if x)
+            row, _ = self.video_row(it, meta)
+            self.history_list.add(row)
+        self.history_state.set_label("共 %d 条观看记录" % len(self.history_list.get_children()))
+        self._history_cur = cur
+        self.b_more_history.set_sensitive(bool(cur.get("max")))
+        return False
+
+    # ---------- 收藏页 ----------
+    def page_fav(self):
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        v.set_border_width(10)
+        h = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        b = Gtk.Button(label="刷新收藏夹")
+        b.connect("clicked", self.on_load_fav)
+        b.set_size_request(-1, 56)
+        h.pack_start(b, True, True, 0)
+        v.pack_start(h, False, False, 0)
+
+        self.fav_state = Gtk.Label(label="登录后点「刷新收藏夹」")
+        self.fav_state.set_halign(Gtk.Align.START)
+        v.pack_start(self.fav_state, False, False, 0)
+
+        self.fav_combo = Gtk.ComboBoxText()
+        self.fav_combo.connect("changed", self.on_fav_folder)
+        v.pack_start(self.fav_combo, False, False, 0)
+
+        self.fav_list = Gtk.ListBox()
+        self.fav_list.set_selection_mode(Gtk.SelectionMode.NONE)
+        sw = Gtk.ScrolledWindow()
+        sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        sw.set_overlay_scrolling(False)
+        sw.add(self.fav_list)
+        sw.set_vexpand(True)
+        v.pack_start(sw, True, True, 0)
+        self._fav_folders = []
+        self._fav_page = 1
+        self.tab(v, "收藏")
+
+    def on_load_fav(self, w):
+        self.fav_state.set_label("正在获取收藏夹…")
+        def work():
+            try:
+                folders = bili_social.fav_folders()
+                GLib.idle_add(self.on_fav_folders_done, folders, None)
+            except Exception as e:
+                GLib.idle_add(self.on_fav_folders_done, [], str(e))
+        threading.Thread(target=work, daemon=True).start()
+
+    def on_fav_folders_done(self, folders, err):
+        if err:
+            self.fav_state.set_label("获取失败：%s" % err)
+            return False
+        self._fav_folders = folders
+        self.fav_combo.remove_all()
+        for f in folders:
+            self.fav_combo.append_text("%s（%s）" % (f["title"], fmt_count(f["count"])))
+        if folders:
+            self.fav_combo.set_active(0)
+            self.fav_state.set_label("共 %d 个收藏夹" % len(folders))
+        else:
+            self.fav_state.set_label("没有收藏夹")
+        return False
+
+    def on_fav_folder(self, combo):
+        idx = combo.get_active()
+        if idx < 0 or idx >= len(self._fav_folders):
+            return
+        self._fav_page = 1
+        self.load_fav_videos(self._fav_folders[idx]["id"], append=False)
+
+    def load_fav_videos(self, media_id, append=False):
+        self.fav_state.set_label("正在获取收藏视频…")
+        page = self._fav_page
+        def work():
+            try:
+                items, more = bili_social.fav_videos(media_id, page)
+                GLib.idle_add(self.on_fav_videos_done, items, more, None, append)
+            except Exception as e:
+                GLib.idle_add(self.on_fav_videos_done, [], False, str(e), append)
+        threading.Thread(target=work, daemon=True).start()
+
+    def on_fav_videos_done(self, items, more, err, append=False):
+        if err:
+            self.fav_state.set_label("获取失败：%s" % err)
+            return False
+        if not append:
+            for c in self.fav_list.get_children():
+                self.fav_list.remove(c)
+        for it in items:
+            when = time.strftime("%m-%d", time.localtime(it["fav_time"])) if it["fav_time"] else ""
+            meta = " · ".join(x for x in (it.get("up", ""), when) if x)
+            row, _ = self.video_row(it, meta)
+            self.fav_list.add(row)
+        self.fav_state.set_label("共 %d 个视频%s" % (
+            len(self.fav_list.get_children()), " · 可翻页" if more else ""))
+        # 底部加"下一页"按钮
+        for c in list(self.fav_list.get_children()):
+            if getattr(c, "_is_more", False):
+                self.fav_list.remove(c)
+        if more:
+            mr = Gtk.ListBoxRow()
+            mr._is_more = True
+            mb = Gtk.Button(label="下一页")
+            mb.connect("clicked", self.on_fav_next_page)
+            mb.set_size_request(-1, 56)
+            mr.add(mb)
+            self.fav_list.add(mr)
+            mr.show_all()
+        return False
+
+    def on_fav_next_page(self, w):
+        idx = self.fav_combo.get_active()
+        if idx < 0 or idx >= len(self._fav_folders):
+            return
+        self._fav_page += 1
+        self.load_fav_videos(self._fav_folders[idx]["id"], append=True)
 
     # ---------- 下载页 ----------
     def page_downloads(self):
