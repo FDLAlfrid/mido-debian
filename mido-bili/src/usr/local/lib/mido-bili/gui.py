@@ -166,7 +166,13 @@ class DownloadItem:
 class App(Gtk.Window):
     def __init__(self):
         Gtk.Window.__init__(self, title="mido 哔哩哔哩")
-        self.set_default_size(720, 1280)
+        try:
+            _scr = Gdk.Screen.get_default()
+            _w = min(720, _scr.get_width())
+            _h = min(1280, int(_scr.get_height() * 0.88))
+            self.set_default_size(_w, _h)
+        except Exception:
+            self.set_default_size(720, 1000)
         self.set_border_width(8)
         self.cfg = load_conf()
         self.player_proc = None
@@ -184,10 +190,23 @@ class App(Gtk.Window):
         self.page_fav()
         self.page_downloads()
         self.page_settings()
+        self.page_update()
         self.connect("destroy", Gtk.main_quit)
 
     def tab(self, widget, label):
         self.notebook.append_page(widget, Gtk.Label(label=label))
+
+    def page_update(self):
+        """独立更新页，避免更新按钮被挤出屏幕。"""
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        v.set_border_width(16)
+        if add_update_section:
+            add_update_section(self, v, "mido-bili")
+        sw = Gtk.ScrolledWindow()
+        sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        sw.set_overlay_scrolling(False)
+        sw.add(v)
+        self.tab(sw, "更新")
 
     def msg(self, text):
         self.statusbar.pop(self.cid)
@@ -978,8 +997,6 @@ class App(Gtk.Window):
         hint.set_opacity(0.6)
         hint.set_halign(Gtk.Align.START)
         v.pack_start(hint, False, False, 0)
-        if add_update_section:
-            add_update_section(self, v, "mido-bili")
         self.tab(v, "设置")
 
     def on_detect_sd(self, w):

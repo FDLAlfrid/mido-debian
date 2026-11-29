@@ -71,7 +71,13 @@ def human_size(kb):
 class App(Gtk.Window):
     def __init__(self):
         Gtk.Window.__init__(self, title="mido 控制中心")
-        self.set_default_size(720, 1280)
+        try:
+            _scr = Gdk.Screen.get_default()
+            _w = min(720, _scr.get_width())
+            _h = min(1280, int(_scr.get_height() * 0.88))
+            self.set_default_size(_w, _h)
+        except Exception:
+            self.set_default_size(720, 1000)
         self.set_border_width(8)
         self.search_text = ""
         self.notebook = Gtk.Notebook()
@@ -86,6 +92,7 @@ class App(Gtk.Window):
         self.page_apps()
         self.page_sources()
         self.page_processes()
+        self.page_update()
         self.connect("destroy", Gtk.main_quit)
         GLib.timeout_add(3000, self.refresh_status)
         self.refresh_status()
@@ -698,10 +705,17 @@ class App(Gtk.Window):
         auto.pack_start(b_save, False, False, 0)
         v.pack_start(auto, False, False, 0)
 
-        # 在线更新区
-        upd = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        upd.pack_start(Gtk.Label(label="<b>软件更新</b>（从 GitHub 检查并安装最新版）",
-                                 use_markup=True, xalign=0), False, False, 0)
+        self.tab(v, "后台", scroll=False)
+        self.load_procs()
+
+    def page_update(self):
+        """独立的软件更新页，避免塞进不滚动的后台页导致按钮超出屏幕。"""
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        v.set_border_width(16)
+        v.pack_start(Gtk.Label(label="<b>软件更新</b>（从 GitHub 检查并安装最新版）",
+                               use_markup=True, xalign=0), False, False, 0)
+        v.pack_start(Gtk.Label(label="手机需能访问 GitHub；下载失败会自动尝试镜像。",
+                               xalign=0, wrap=True), False, False, 0)
         hu = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         b_chk = Gtk.Button(label="检查更新")
         b_chk.connect("clicked", self.on_check_update)
@@ -711,7 +725,7 @@ class App(Gtk.Window):
         b_all.connect("clicked", lambda w: self.on_update_all())
         b_all.set_size_request(160, 56)
         hu.pack_start(b_all, False, False, 0)
-        upd.pack_start(hu, False, False, 0)
+        v.pack_start(hu, False, False, 0)
         self.upd_store = Gtk.ListStore(str, str, str, str, str)  # pkg, local, remote, status, deb
         utv = Gtk.TreeView(model=self.upd_store)
         for label, col, width in (("软件", 0, 150), ("已装", 1, 90),
@@ -721,19 +735,19 @@ class App(Gtk.Window):
             c.set_min_width(width)
             utv.append_column(c)
         usw = Gtk.ScrolledWindow()
-        usw.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        usw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        usw.set_overlay_scrolling(False)
         usw.add(utv)
-        usw.set_min_content_height(150)
-        upd.pack_start(usw, False, False, 0)
+        usw.set_min_content_height(220)
+        usw.set_vexpand(True)
+        v.pack_start(usw, True, True, 0)
         self.upd_sel = utv.get_selection()
         b_inst = Gtk.Button(label="更新选中项")
         b_inst.connect("clicked", self.on_install_update)
         b_inst.set_size_request(-1, 56)
-        upd.pack_start(b_inst, False, False, 0)
-        v.pack_start(upd, False, False, 0)
+        v.pack_start(b_inst, False, False, 0)
 
-        self.tab(v, "后台", scroll=False)
-        self.load_procs()
+        self.tab(v, "更新")
         self.on_check_update(None)
 
     def load_procs(self):

@@ -162,7 +162,13 @@ class App(Gtk.Window):
         Gtk.Window.__init__(self, title="GitHub 仓库浏览器")
         # 与 mido-bili 一致：只设默认尺寸，不要在 realize 前 maximize
         # （Phosh/Wayland 下会导致窗口绘制成透明空白）
-        self.set_default_size(720, 1280)
+        try:
+            _scr = Gdk.Screen.get_default()
+            _w = min(720, _scr.get_width())
+            _h = min(1280, int(_scr.get_height() * 0.88))
+            self.set_default_size(_w, _h)
+        except Exception:
+            self.set_default_size(720, 1000)
         self.set_border_width(6)
         GLib.set_prgname("mido-github")
         self.notebook = Gtk.Notebook()
@@ -177,8 +183,17 @@ class App(Gtk.Window):
         self.page_detail()
         self.page_downloads()
         self.page_settings()
+        self.page_update()
         self.connect("destroy", Gtk.main_quit)
         self.show_all()
+
+    def page_update(self):
+        """独立更新页，避免更新按钮被挤出屏幕。"""
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        v.set_border_width(16)
+        if add_update_section:
+            add_update_section(self, v, "mido-github")
+        self.tab(v, "更新")
 
     def msg(self, text):
         self.status.pop(self.cid)
@@ -675,8 +690,6 @@ class App(Gtk.Window):
         v.pack_start(bb, False, False, 0)
         v.pack_start(Gtk.Label(label="镜像可能失效，切换后重新进详情即可生效。",
                                xalign=0, wrap=True), False, False, 0)
-        if add_update_section:
-            add_update_section(self, v, "mido-github")
         self.tab(v, "设置")
 
     def on_save_token(self, w):
