@@ -20,7 +20,7 @@ def log(msg):
         pass
 
 
-log("=== start 0.3.4 ===")
+log("=== start 0.3.5 ===")
 # 渲染模式：默认硬件加速。早期误判透明空白是 Adreno 问题加的软件回退
 # 会让 WebKit 走纯 CPU 渲染，点击/输入延迟数秒像卡死。真因其实是 realize 前
 # maximize（已修），默认不再强制回退。若透明空白复发，可写配置文件切回：
@@ -34,9 +34,12 @@ if render_mode == "software":
     os.environ["WEBKIT_DISABLE_DMABUF_RENDERER"] = "1"
     os.environ["WEBKIT_DISABLE_COMPOSITING_MODE"] = "1"
     os.environ["GSK_RENDERER"] = "cairo"
-    log("render mode: software (forced by config)")
+    log("render mode: SOFTWARE (config=%s) - slow! delete %s for hardware" %
+        (RENDER_CONF, RENDER_CONF))
+    log("WARNING: software rendering makes typing laggy. "
+        "Only keep if hardware causes transparent window.")
 else:
-    log("render mode: hardware (default)")
+    log("render mode: HARDWARE (default)")
 
 try:
     import gi
@@ -96,7 +99,7 @@ class App(Gtk.Window):
         # 触屏下 WebView 默认可能拿不到键盘焦点，导致光标不出现、无法输入。
         # 显式声明可聚焦，并在 realize / 页面加载完成后抓取焦点。
         for fn in (lambda: self.view.set_can_focus(True),
-                   lambda: self.view.set_focus_on_map(True),
+                   lambda: self.view.set_focus_on_click(True),
                    lambda: self.view.grab_focus()):
             try:
                 fn()
@@ -207,7 +210,7 @@ class App(Gtk.Window):
         w.connect("create", self.on_create)
         try:
             w.set_can_focus(True)
-            w.set_focus_on_map(True)
+            w.set_focus_on_click(True)
             w.connect("realize", lambda x: x.grab_focus())
             w.connect("button-press-event", lambda x, e: (x.grab_focus(), False)[1])
         except Exception:
