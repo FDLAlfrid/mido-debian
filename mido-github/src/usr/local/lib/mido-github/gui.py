@@ -260,7 +260,8 @@ class App(Gtk.Window):
             b.set_size_request(-1, 60)
             hb.pack_start(b, True, True, 0)
         v.pack_start(hb, False, False, 0)
-        self.tab(v, "找仓库")
+        # 不整体滚动：搜索框固定在顶部，键盘弹出时不会被顶出可视区
+        self.tab(v, "找仓库", scroll=False)
 
     def reload_favorites(self):
         self.cmb_fav.remove_all()
@@ -354,8 +355,14 @@ class App(Gtk.Window):
     def fill_detail(self, r, branch, avatar):
         self.cur_repo = r.get("full_name", "")
         self.cur_branch = branch
-        self.lbl_repo.set_markup("<b>%s</b>\n%s" %
-                                 (self.cur_repo, r.get("description") or ""))
+        # 描述含 & < > 或 emoji 时，直接 set_markup 会解析失败显示成错误字符。
+        # 先转义再拼 markup，并加降级为纯文本。
+        try:
+            safe_name = GLib.markup_escape_text(self.cur_repo)
+            safe_desc = GLib.markup_escape_text(r.get("description") or "")
+            self.lbl_repo.set_markup("<b>%s</b>\n%s" % (safe_name, safe_desc))
+        except Exception:
+            self.lbl_repo.set_text("%s\n%s" % (self.cur_repo, r.get("description") or ""))
         self.lbl_meta.set_label("星 %s · 语言 %s · 分支 %s" %
                                 (r.get("stargazers_count", 0), r.get("language") or "-", branch))
         self.buf.set_text("正在读取 README ...")
@@ -442,11 +449,17 @@ class App(Gtk.Window):
             c.set_expand(True)
             tv.append_column(c)
         tv.connect("row-activated", self.on_asset_activated)
+        self.asset_sel = tv.get_selection()
         sw = Gtk.ScrolledWindow()
         sw.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         sw.add(tv)
         sw.set_min_content_height(220)
         v.pack_start(sw, False, False, 0)
+        # 触屏单选下载：选中一个文件后点此按钮，不必双击
+        bdl = Gtk.Button(label="下载选中的文件")
+        bdl.connect("clicked", lambda w: self.on_asset_download())
+        bdl.set_size_request(-1, 56)
+        v.pack_start(bdl, False, False, 0)
 
         v.pack_start(Gtk.Label(label="<b>README</b>", use_markup=True, xalign=0), False, False, 0)
         tv2 = Gtk.TextView()
@@ -477,6 +490,13 @@ class App(Gtk.Window):
         model, it = tv.get_selection().get_selected()
         if it:
             self.add_download(model.get_value(it, 0), model.get_value(it, 2))
+
+    def on_asset_download(self):
+        model, it = self.asset_sel.get_selected()
+        if not it:
+            self.msg("请先在 Release 文件列表里选中一项")
+            return
+        self.add_download(model.get_value(it, 0), model.get_value(it, 2))
 
     def on_open_web(self, w):
         if self.need_repo():
@@ -681,6 +701,7 @@ def main():
     if system_prefers_dark():
         Gtk.Settings.get_default().set_property("gtk-application-prefer-dark-theme", True)
     provider = Gtk.CssProvider()
+    # 中文 + emoji 字体回退，避免特殊符号显示成方框/错误字符
     provider.load_from_data(b"""
         .repo { font-size: 22px; font-weight: bold; }
         button { font-size: 18px; min-height: 56px; }
@@ -688,6 +709,7 @@ def main():
         label { font-size: 16px; }
         treeview { font-size: 15px; }
         notebook tab label { font-size: 17px; padding: 8px 12px; }
+        * { font-family: 'Noto Sans CJK SC', 'Noto Color Emoji', 'DejaVu Sans', sans-serif; }
     """)
     Gtk.StyleContext.add_provider_for_screen(
         Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
