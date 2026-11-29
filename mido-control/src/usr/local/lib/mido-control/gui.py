@@ -698,8 +698,43 @@ class App(Gtk.Window):
         auto.pack_start(b_save, False, False, 0)
         v.pack_start(auto, False, False, 0)
 
+        # 在线更新区
+        upd = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        upd.pack_start(Gtk.Label(label="<b>软件更新</b>（从 GitHub 检查并安装最新版）",
+                                 use_markup=True, xalign=0), False, False, 0)
+        hu = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        b_chk = Gtk.Button(label="检查更新")
+        b_chk.connect("clicked", self.on_check_update)
+        b_chk.set_size_request(160, 56)
+        hu.pack_start(b_chk, False, False, 0)
+        b_all = Gtk.Button(label="更新全部")
+        b_all.connect("clicked", lambda w: self.on_update_all())
+        b_all.set_size_request(160, 56)
+        hu.pack_start(b_all, False, False, 0)
+        upd.pack_start(hu, False, False, 0)
+        self.upd_store = Gtk.ListStore(str, str, str, str, str)  # pkg, local, remote, status, deb
+        utv = Gtk.TreeView(model=self.upd_store)
+        for label, col, width in (("软件", 0, 150), ("已装", 1, 90),
+                                  ("最新", 2, 90), ("状态", 3, 110)):
+            rend = Gtk.CellRendererText()
+            c = Gtk.TreeViewColumn(label, rend, text=col)
+            c.set_min_width(width)
+            utv.append_column(c)
+        usw = Gtk.ScrolledWindow()
+        usw.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        usw.add(utv)
+        usw.set_min_content_height(150)
+        upd.pack_start(usw, False, False, 0)
+        self.upd_sel = utv.get_selection()
+        b_inst = Gtk.Button(label="更新选中项")
+        b_inst.connect("clicked", self.on_install_update)
+        b_inst.set_size_request(-1, 56)
+        upd.pack_start(b_inst, False, False, 0)
+        v.pack_start(upd, False, False, 0)
+
         self.tab(v, "后台", scroll=False)
         self.load_procs()
+        self.on_check_update(None)
 
     def load_procs(self):
         def work():
@@ -833,6 +868,96 @@ class App(Gtk.Window):
             "blacklist": self.e_black.get_text(),
         })
         self.msg("自动清理设置已保存" if r.get("ok") else "保存失败")
+
+    # ---------- 在线更新 ----------
+    def on_check_update(self, w, force=False):
+        self.msg("正在检查 GitHub 更新 ...")
+        def work():
+            r = api("/update/check", {"force": 1} if force else {}, timeout=90)
+            GLib.idle_add(self._fill_updates, r)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _fill_updates(self, r):
+        if not r.get("ok"):
+            self.msg("检查更新失败: " + str(r.get("error", "")))
+            return False
+        self.upd_store.clear()
+        n = 0
+        for it in r.get("items", []):
+            if it.get("available"):
+                status = "有更新"
+                n += 1
+            elif not it.get("installed"):
+                status = "未安装"
+            else:
+                status = "已是最新"
+            self.upd_store.append([
+                it["pkg"], it.get("local") or "-", it.get("remote", ""),
+                status, it.get("deb", "")])
+        tag = r.get("tag", "")
+        stale = "（缓存）" if r.get("stale") else ""
+        self.msg("检查完成：%d 个可更新 · 版本 %s%s" % (n, tag, stale))
+        return False
+
+    def on_install_update(self, w):
+        model, it = self.upd_sel.get_selected()
+        if not it:
+            self.msg("请先选中一个软件")
+            return
+        pkg = model.get_value(it, 0)
+        deb = model.get_value(it, 4)
+        status = model.get_value(it, 3)
+        if status == "已是最新":
+            self.msg(pkg + " 已是最新版")
+            return
+        d = Gtk.MessageDialog(
+            self, Gtk.DialogFlags.MODAL, Gtk.MessageType.QUESTION, Gtk.ButtonsType.YES_NO,
+            "确定下载并安装 %s 吗？\n安装需要几分钟，期间请勿关闭。" % deb)
+        res = d.run(); d.destroy()
+        if res != Gtk.ResponseType.YES:
+            return
+        self._do_install(deb)
+
+    def on_update_all(self):
+        targets = [row[4] for row in self.upd_store if row[3] in ("有更新", "未安装")]
+        if not targets:
+            self.msg("没有需要更新的软件")
+            return
+        d = Gtk.MessageDialog(
+            self, Gtk.DialogFlags.MODAL, Gtk.MessageType.QUESTION, Gtk.ButtonsType.YES_NO,
+            "将依次安装 %d 个更新，可能需要几分钟。\n确定继续？" % len(targets))
+        res = d.run(); d.destroy()
+        if res != Gtk.ResponseType.YES:
+            return
+        self._install_queue = list(targets)
+        self._next_install()
+
+    def _next_install(self):
+        if not getattr(self, "_install_queue", []):
+            self.msg("全部更新完成")
+            GLib.timeout_add(600, lambda: (self.on_check_update(None, True), False)[1])
+            return
+        deb = self._install_queue.pop(0)
+        self._do_install(deb, queue=True)
+
+    def _do_install(self, deb, queue=False):
+        self.msg("正在安装 " + deb + " ...")
+        def work():
+            r = api("/update/install", {"deb": deb}, timeout=660)
+            GLib.idle_add(self._install_done, deb, r, queue)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _install_done(self, deb, r, queue):
+        if r.get("ok"):
+            via = r.get("via", "direct")
+            self.msg("已安装 " + deb + "（下载源: %s）" % via)
+        else:
+            self.msg("安装失败 " + deb + ": " + str(r.get("error") or r.get("output", "")[:200]))
+        if queue:
+            GLib.timeout_add(500, self._next_install)
+        else:
+            GLib.timeout_add(600, lambda: (self.on_check_update(None, True), False)[1])
+        return False
 
     # ---------- 软件源 ----------
     def page_sources(self):

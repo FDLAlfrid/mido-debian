@@ -5,6 +5,7 @@
 前端(GUI)以普通用户运行，通过本地 HTTP + token 调用，全程无密码弹窗。
 """
 import os, sys, json, time, re, subprocess, threading, signal
+import urllib.request, urllib.error
 try:
     import pwd
 except Exception:
@@ -671,6 +672,136 @@ def autoclean_loop():
         time.sleep(120)
 
 
+# ---------------- 在线更新（GitHub Release） ----------------
+UPDATE_API = "https://api.github.com/repos/FDLAlfrid/mido-debian/releases/latest"
+MIRRORS = ["", "https://ghproxy.net/", "https://ghfast.top/", "https://gh-proxy.com/"]
+_rel_cache = {"t": 0, "data": None}
+
+
+def ver_tuple(v):
+    """'1.3.6' -> (1,3,6)，用于版本比较。"""
+    try:
+        return tuple(int(x) for x in re.findall(r"\d+", v))
+    except Exception:
+        return (0,)
+
+
+def fetch_release(force=False):
+    """拉取最新 Release 的资产列表，缓存 10 分钟（GitHub API 限额 60/h）。"""
+    now = time.time()
+    if not force and _rel_cache["data"] is not None and now - _rel_cache["t"] < 600:
+        return _rel_cache["data"]
+    try:
+        req = urllib.request.Request(UPDATE_API, headers={
+            "User-Agent": "mido-control", "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            j = json.loads(r.read().decode("utf-8"))
+        assets = []
+        for a in j.get("assets", []):
+            name = a.get("name", "")
+            if not name.endswith(".deb"):
+                continue
+            # 文件名格式 mido-xxx_1.2.3_all.deb
+            parts = name[:-4].split("_")
+            if len(parts) < 2:
+                continue
+            assets.append({
+                "name": name, "pkg": parts[0], "version": parts[1],
+                "url": a.get("browser_download_url", ""), "size": a.get("size", 0),
+            })
+        data = {"ok": True, "tag": j.get("tag_name", ""), "published": j.get("published_at", ""), "assets": assets}
+    except Exception as e:
+        log("fetch_release: %s" % e)
+        data = {"ok": False, "error": str(e)}
+        # 拉取失败时保留旧缓存，至少能查到上一次的清单
+        if _rel_cache["data"]:
+            old = dict(_rel_cache["data"])
+            old["stale"] = True
+            return old
+    _rel_cache["t"] = now
+    _rel_cache["data"] = data
+    return data
+
+
+def check_update(pkg=""):
+    """返回指定包（或全部 mido-* 包）的最新版本与本地版本对比。"""
+    rel = fetch_release()
+    if not rel.get("ok"):
+        return {"ok": False, "error": rel.get("error", "无法连接 GitHub")}
+    # 每个包取版本最高的资产
+    best = {}
+    for a in rel["assets"]:
+        if not a["pkg"].startswith("mido-"):
+            continue
+        if pkg and a["pkg"] != pkg:
+            continue
+        cur = best.get(a["pkg"])
+        if cur is None or ver_tuple(a["version"]) > ver_tuple(cur["version"]):
+            best[a["pkg"]] = a
+    out = []
+    for name, a in sorted(best.items()):
+        try:
+            r = subprocess.run(["dpkg-query", "-W", "-f=${Version}", name],
+                               capture_output=True, text=True, timeout=10)
+            local = r.stdout.strip() if r.returncode == 0 else ""
+        except Exception:
+            local = ""
+        out.append({
+            "pkg": name, "local": local, "remote": a["version"],
+            "deb": a["name"], "size": a["size"],
+            "available": bool(local) and ver_tuple(a["version"]) > ver_tuple(local),
+            "installed": bool(local),
+        })
+    return {"ok": True, "tag": rel["tag"], "stale": rel.get("stale", False), "items": out}
+
+
+def download_deb(deb_name):
+    """下载指定资产：GitHub 直连优先，失败依次尝试镜像。返回本地路径。"""
+    rel = fetch_release()
+    asset = next((a for a in rel.get("assets", []) if a["name"] == deb_name), None)
+    if not asset:
+        return {"ok": False, "error": "资产不在清单中: " + deb_name}
+    url = asset["url"]
+    if not re.fullmatch(r"[A-Za-z0-9_.+\-]+\.deb", deb_name):
+        return {"ok": False, "error": "bad deb name"}
+    tmp = "/tmp/" + deb_name
+    errs = []
+    for prefix in MIRRORS:
+        target = prefix + url if prefix else url
+        try:
+            req = urllib.request.Request(target, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=45) as r:
+                data = r.read()
+            if data[:4] != b"!<ar":
+                errs.append((prefix or "direct") + ": not a deb")
+                continue
+            with open(tmp, "wb") as f:
+                f.write(data)
+            log("download ok %s via %s (%d bytes)" % (deb_name, prefix or "direct", len(data)))
+            return {"ok": True, "path": tmp, "size": len(data), "via": prefix or "direct"}
+        except Exception as e:
+            errs.append((prefix or "direct") + ": " + str(e)[:80])
+    return {"ok": False, "error": "下载失败 " + " | ".join(errs)}
+
+
+def install_deb(deb_name):
+    """下载并用 dpkg 安装。调用方需持有 APT_LOCK。"""
+    d = download_deb(deb_name)
+    if not d.get("ok"):
+        return d
+    env = dict(os.environ)
+    env["DEBIAN_FRONTEND"] = "noninteractive"
+    try:
+        r = subprocess.run(["dpkg", "-i", d["path"]], capture_output=True,
+                           text=True, env=env, timeout=600)
+        out = (r.stdout + "\n" + r.stderr).strip()
+        log("dpkg -i %s rc=%s" % (deb_name, r.returncode))
+        return {"ok": r.returncode == 0, "output": out[-4000:], "rc": r.returncode,
+                "via": d.get("via")}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -720,6 +851,13 @@ class Handler(BaseHTTPRequestHandler):
                 "blacklist": c.get("autoclean_blacklist", ""),
                 "threshold": c.get("autoclean_threshold", "0"),
             }})
+        elif p == "/update/check":
+            try:
+                from urllib.parse import urlparse, parse_qs
+                pkg = parse_qs(urlparse(self.path).query).get("pkg", [""])[0]
+            except Exception:
+                pkg = ""
+            self.reply(check_update(pkg))
         else:
             self.reply({"ok": False, "error": "not found"}, 404)
 
@@ -777,6 +915,25 @@ class Handler(BaseHTTPRequestHandler):
             elif p == "/proc/kill":
                 r = kill_proc(d.get("pid"), force=bool(d.get("force")))
                 self.reply(r)
+
+            elif p == "/update/check":
+                # POST 可带 force=1 强制刷新 Release 缓存
+                if d.get("force"):
+                    fetch_release(force=True)
+                self.reply(check_update(str(d.get("pkg", ""))))
+
+            elif p == "/update/install":
+                deb = str(d.get("deb", "")).strip()
+                if not deb:
+                    return self.reply({"ok": False, "error": "缺少 deb 文件名"})
+                if not APT_LOCK.acquire(blocking=False):
+                    return self.reply({"ok": False,
+                                       "error": "另一个 apt/安装操作正在进行中，请稍后再试"})
+                try:
+                    res = install_deb(deb)
+                finally:
+                    APT_LOCK.release()
+                self.reply(res)
 
             elif p == "/proc/optimize":
                 self.reply(optimize_procs())

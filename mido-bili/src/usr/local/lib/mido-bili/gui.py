@@ -15,6 +15,10 @@ import bili_player
 import bili_social
 import qrcode
 import io, time
+try:
+    from mido_update_btn import add_update_section
+except Exception:
+    add_update_section = None
 
 CONF_DIR = os.path.expanduser("~/.config/mido-bili")
 CONF_FILE = os.path.join(CONF_DIR, "config.json")
@@ -974,6 +978,8 @@ class App(Gtk.Window):
         hint.set_opacity(0.6)
         hint.set_halign(Gtk.Align.START)
         v.pack_start(hint, False, False, 0)
+        if add_update_section:
+            add_update_section(self, v, "mido-bili")
         self.tab(v, "设置")
 
     def on_detect_sd(self, w):

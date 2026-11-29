@@ -8,6 +8,10 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Gdk, GdkPixbuf
 
 import json, os, re, ssl, threading, urllib.request, urllib.error, urllib.parse, subprocess, time
+try:
+    from mido_update_btn import add_update_section
+except Exception:
+    add_update_section = None
 
 CONF_DIR = os.path.expanduser("~/.config/mido-github")
 CONF_FILE = os.path.join(CONF_DIR, "config.json")
@@ -671,6 +675,8 @@ class App(Gtk.Window):
         v.pack_start(bb, False, False, 0)
         v.pack_start(Gtk.Label(label="镜像可能失效，切换后重新进详情即可生效。",
                                xalign=0, wrap=True), False, False, 0)
+        if add_update_section:
+            add_update_section(self, v, "mido-github")
         self.tab(v, "设置")
 
     def on_save_token(self, w):
