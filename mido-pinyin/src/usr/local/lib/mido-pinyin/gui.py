@@ -10,12 +10,10 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib
 import json, os
 import subprocess, time
+import pinyin_core
 
 LIB = "/usr/local/lib/mido-pinyin"
-with open(os.path.join(LIB, "pinyin-table.json"), encoding="utf-8") as f:
-    CHAR_TABLE = json.load(f)
-with open(os.path.join(LIB, "words-table.json"), encoding="utf-8") as f:
-    WORD_TABLE = json.load(f)
+ENGINE = pinyin_core.PinyinEngine()
 
 PAGE = 24          # 每页候选数
 COLS = 6           # 网格列数（触屏大按钮）
@@ -88,7 +86,9 @@ class App(Gtk.Window):
         bclear.connect("clicked", self.on_clear)
         bdone = Gtk.Button(label="复制并退出")
         bdone.connect("clicked", self.on_copy_exit)
-        for b in (bdel, bclear, bdone):
+        self.b_cloud = Gtk.Button(label="云拼音:开" if ENGINE.cloud_enabled else "云拼音:关")
+        self.b_cloud.connect("clicked", self.on_cloud)
+        for b in (bdel, bclear, bdone, self.b_cloud):
             ops.pack_start(b, True, True, 0)
         v.pack_start(ops, False, False, 0)
 
@@ -105,21 +105,14 @@ class App(Gtk.Window):
         self.render()
 
     def candidates(self):
-        """返回候选列表：优先整串词组，其次单字拼音。"""
-        s = self.entry.get_text().strip().lower()
-        if not s:
-            return []
-        out = []
-        # 词组精确匹配（nihao -> 你好）
-        if s in WORD_TABLE:
-            out.extend(WORD_TABLE[s])
-        # 单字匹配（输入的最后一个音节）
-        last = s.split("/")[-1].strip()
-        if last in CHAR_TABLE:
-            out.extend(list(CHAR_TABLE[last]))
-        # 去重保序
-        seen = set()
-        return [c for c in out if not (c in seen or seen.add(c))]
+        """复用 pinyin_core：本地词库 + 用户习惯排序，可选云候选。"""
+        return ENGINE.candidates(self.entry.get_text(), limit=24,
+                                 with_cloud=ENGINE.cloud_enabled)
+
+    def on_cloud(self, w):
+        ENGINE.set_cloud(not ENGINE.cloud_enabled)
+        self.b_cloud.set_label("云拼音:开" if ENGINE.cloud_enabled else "云拼音:关")
+        self.render()
 
     def render(self):
         for c in self.grid.get_children():
@@ -144,6 +137,7 @@ class App(Gtk.Window):
 
     def on_pick(self, w, ch):
         self.result.set_text(self.result.get_text() + ch)
+        ENGINE.learn(ch)      # 学习用户习惯：选过的词下次优先
         # 选字后清空拼音框，方便下一个字
         self.entry.set_text("")
 

@@ -8,7 +8,7 @@ import os, io, tarfile, gzip, struct, tempfile, shutil
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 DEBIAN = os.path.join(ROOT, "DEBIAN")
-OUT = os.path.join(ROOT, "mido-pinyin_0.1.2_all.deb")
+OUT = os.path.join(ROOT, "mido-pinyin_0.1.3_all.deb")
 
 
 def tar_gz_of(folder, prefix_override=None):

@@ -8,8 +8,8 @@ import os, io, tarfile, gzip, struct, tempfile, shutil
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 DEBIAN = os.path.join(ROOT, "DEBIAN")
-OUT = os.path.join(ROOT, "mido-deepseek_0.1.0_all.deb")
-EXEC_FILES = {"gui.py", "mido-deepseek"}
+OUT = os.path.join(ROOT, "mido-deepseek_0.2.0_all.deb")
+EXEC_FILES = {"mido-deepseek"}
 
 
 def tar_gz_of(folder):

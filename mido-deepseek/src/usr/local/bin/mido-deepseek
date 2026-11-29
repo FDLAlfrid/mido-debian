@@ -1,6 +1,8 @@
 #!/bin/sh
-# 渲染回退：Adreno 506 上 DMABUF 会让 WebKit 透明空白
-export WEBKIT_DISABLE_DMABUF_RENDERER=1
-export WEBKIT_DISABLE_COMPOSITING_MODE=1
-export GSK_RENDERER=cairo
-exec /usr/bin/python3 /usr/local/lib/mido-deepseek/gui.py
+# mido-deepseek 0.2.0
+# 放弃 WebKitGTK：Adreno 506 上透明空白无解，改用已装的 Firefox ESR
+# 独立窗口模式（--app），界面就是 DeepSeek 网页，登录态存在独立 profile。
+PROFILE="$HOME/.mozilla/firefox/mido-deepseek"
+mkdir -p "$PROFILE"
+exec /usr/bin/firefox-esr -no-remote -profile "$PROFILE" \
+    --app=https://chat.deepseek.com/ "$@"

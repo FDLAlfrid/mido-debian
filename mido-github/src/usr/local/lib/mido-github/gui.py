@@ -123,8 +123,9 @@ def copy_text(text):
 class App(Gtk.Window):
     def __init__(self):
         Gtk.Window.__init__(self, title="GitHub 仓库浏览器")
+        # 与 mido-bili 一致：只设默认尺寸，不要在 realize 前 maximize
+        # （Phosh/Wayland 下会导致窗口绘制成透明空白）
         self.set_default_size(720, 1280)
-        self.maximize()
         self.set_border_width(6)
         GLib.set_prgname("mido-github")
         self.notebook = Gtk.Notebook()
@@ -591,7 +592,8 @@ def main():
     """)
     Gtk.StyleContext.add_provider_for_screen(
         Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-    App()
+    app = App()   # 保持引用，避免窗口对象被提前回收
+    app.show_all()
     Gtk.main()
 
 
