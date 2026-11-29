@@ -20,7 +20,7 @@ def log(msg):
         pass
 
 
-log("=== start 0.3.5 ===")
+log("=== start 0.3.6 ===")
 # 渲染模式：默认硬件加速。早期误判透明空白是 Adreno 问题加的软件回退
 # 会让 WebKit 走纯 CPU 渲染，点击/输入延迟数秒像卡死。真因其实是 realize 前
 # maximize（已修），默认不再强制回退。若透明空白复发，可写配置文件切回：
@@ -159,20 +159,33 @@ class App(Gtk.Window):
         return False
 
     def focus_login_field(self):
-        """用 JS 聚焦登录输入框，唤起软键盘；只在检测到手机号/验证码框时执行。"""
+        """登录页输入框处理：
+        1) 把 type=tel / inputmode=numeric 改成普通 text，避免系统弹数字键盘
+           （Phosh 上数字键盘布局异常时会只剩一个奇怪的键盘、无法输入）；
+        2) 聚焦可见的手机号/验证码框，唤起软键盘。
+        """
         js = """
         (function(){
-          var ins = document.querySelectorAll('input');
-          var target = null;
+          var ins = document.querySelectorAll('input, textarea');
+          var target = null, changed = 0;
           for (var i=0;i<ins.length;i++){
-            var e=ins[i], t=(e.type||'').toLowerCase(), ph=e.placeholder||'';
-            if (e.offsetWidth>0 && e.offsetHeight>0 &&
-                (t==='tel' || /手机|phone|mobile|验证码|code|verification/i.test(ph))){
-              target=e; break;
+            var e=ins[i], t=(e.type||'').toLowerCase();
+            var ph=e.placeholder||'', im=(e.getAttribute('inputmode')||'').toLowerCase();
+            // 数字/电话输入改成普通文本，让系统弹标准全键盘（仍可输数字）
+            if (t==='tel' || im==='numeric' || im==='tel'){
+              try {
+                e.setAttribute('type','text');
+                e.removeAttribute('inputmode');
+                changed++;
+              } catch(ex){}
+            }
+            if (!target && e.offsetWidth>0 && e.offsetHeight>0 &&
+                /手机|phone|mobile|验证码|code|verification|密码|password/i.test(ph)){
+              target=e;
             }
           }
-          if (target){ target.focus(); target.click(); return 'focused:'+(target.placeholder||target.type); }
-          return 'no-login-field';
+          if (target){ target.focus(); target.click(); }
+          return 'changed:'+changed+' target:'+(target?(target.placeholder||target.type):'none');
         })();
         """
         def done(result, *_):
@@ -195,9 +208,10 @@ class App(Gtk.Window):
             log("load FINISHED")
             # 页面重载后焦点会丢，延迟再抓一次
             GLib.timeout_add(300, lambda: (self._focus(), False)[1])
-            # 登录页常见症状：输入框点了没光标、软键盘不弹。用 JS 主动 focus
-            # 手机号/验证码输入框，触发 WebKit 通知系统弹出输入法。
-            GLib.timeout_add(1200, lambda: (self.focus_login_field(), False)[1])
+            # 登录页输入框可能是延迟渲染的，1.2s / 3s / 6s 各处理一次：
+            # 改数字键盘为普通键盘 + 聚焦唤起软键盘
+            for delay in (1200, 3000, 6000):
+                GLib.timeout_add(delay, lambda: (self.focus_login_field(), False)[1])
         elif event == WebKit2.LoadEvent.FAILED:
             self.status.set_label("加载失败 · 点刷新重试，或检查网络")
             log("load FAILED")
