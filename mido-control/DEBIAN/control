@@ -1,0 +1,11 @@
+Package: mido-control
+Version: 1.2
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3, python3-gi, gir1.2-gtk-3.0
+Maintainer: Alfrid <alfrid@qq.com>
+Description: mido touch control center
+ Touch friendly GUI for brightness, fine-grained charging control,
+ package install/remove and apt sources management. Uses a local root
+ backend so no polkit password dialog blocks the on-screen keyboard.

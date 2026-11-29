@@ -1,0 +1,3 @@
+#!/bin/sh
+# mido 控制中心 GUI 启动器（以普通用户运行）
+exec /usr/bin/python3 /usr/local/lib/mido-control/gui.py

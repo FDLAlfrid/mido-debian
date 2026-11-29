@@ -1,0 +1,520 @@
+#!/usr/bin/python3
+# -*- coding: utf-8 -*-
+"""mido 控制中心 - GTK3 触控前端（以普通用户运行）
+通过本地 HTTP 调用 root 后台服务，所有提权操作无密码弹窗。
+"""
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib, Gdk
+import json, urllib.request, urllib.error, threading
+
+BASE = "http://127.0.0.1:8899"
+
+
+def token():
+    try:
+        with open("/etc/mido-control-token") as f:
+            return f.read().strip()
+    except Exception:
+        return "mido-control"
+
+
+def api(path, data=None, timeout=10):
+    try:
+        if data is None:
+            req = urllib.request.Request(BASE + path)
+        else:
+            body = json.dumps(data).encode("utf-8")
+            req = urllib.request.Request(BASE + path, data=body,
+                                         headers={"Content-Type": "application/json"})
+        req.add_header("X-Token", token())
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        try:
+            return json.loads(e.read().decode("utf-8"))
+        except Exception:
+            return {"ok": False, "error": str(e)}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
+def long_api(path, data, cb):
+    """耗时 apt 操作放线程，等待后端真正完成（920s 与后端 timeout 一致）。
+    cb(ok, text) 在主线程调用。"""
+    def work():
+        r = api(path, data, timeout=920)
+        text = r.get("output") or r.get("error") or ("OK" if r.get("ok") else "失败")
+        GLib.idle_add(cb, bool(r.get("ok")), text)
+    threading.Thread(target=work, daemon=True).start()
+
+
+def wrap_scroll(w):
+    """页面整体放进可滚动容器，竖屏内容再多也不会互相遮挡。"""
+    sw = Gtk.ScrolledWindow()
+    sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    sw.set_overlay_scrolling(False)
+    sw.add(w)
+    return sw
+
+
+def human_size(kb):
+    try:
+        kb = int(kb)
+    except Exception:
+        return "?"
+    if kb >= 1024:
+        return "%.1f MB" % (kb / 1024.0)
+    return "%d KB" % kb
+
+
+class App(Gtk.Window):
+    def __init__(self):
+        Gtk.Window.__init__(self, title="mido 控制中心")
+        self.set_default_size(720, 1280)
+        self.set_border_width(8)
+        self.search_text = ""
+        self.notebook = Gtk.Notebook()
+        self.statusbar = Gtk.Statusbar()
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        box.pack_start(self.notebook, True, True, 0)
+        box.pack_start(self.statusbar, False, False, 0)
+        self.add(box)
+        self.cid = self.statusbar.get_context_id("m")
+        self.page_display()
+        self.page_charge()
+        self.page_apps()
+        self.page_sources()
+        self.connect("destroy", Gtk.main_quit)
+        GLib.timeout_add(3000, self.refresh_status)
+        self.refresh_status()
+
+    def tab(self, widget, label, scroll=True):
+        # 应用页 scroll=False：列表占满剩余空间，避免内外双层滚动抢手势
+        self.notebook.append_page(wrap_scroll(widget) if scroll else widget,
+                                  Gtk.Label(label=label))
+
+    def msg(self, text):
+        self.statusbar.pop(self.cid)
+        self.statusbar.push(self.cid, text)
+
+    # ---------- 显示/亮度 ----------
+    def page_display(self):
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        v.set_border_width(16)
+        title = Gtk.Label(label="<b>屏幕亮度 · 无极调节</b>")
+        title.set_use_markup(True)
+        v.pack_start(title, False, False, 0)
+
+        r = api("/status")
+        data = r.get("data", {})
+        try:
+            mx = int(data.get("max_brightness", 4095))
+            cur = int(data.get("brightness", mx))
+        except Exception:
+            mx, cur = 4095, 4095
+        pct = int(cur * 100 / mx) if mx else 100
+
+        self.lbl_pct = Gtk.Label(label="%d%%" % pct)
+        self.lbl_pct.set_name("big")
+        v.pack_start(self.lbl_pct, False, False, 0)
+
+        self.scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1, 100, 1)
+        self.scale.set_value(pct)
+        self.scale.set_digits(0)
+        self.scale.set_size_request(-1, 80)
+        self.scale.connect("value-changed", self.on_scale_preview)
+        self.scale.connect("button-release-event", self.on_scale_commit)
+        v.pack_start(self.scale, False, False, 0)
+
+        h = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        b1 = Gtk.Button(label="− 减10%")
+        b1.connect("clicked", lambda w: self.adjust(-10))
+        b2 = Gtk.Button(label="+ 加10%")
+        b2.connect("clicked", lambda w: self.adjust(10))
+        b3 = Gtk.Button(label="最亮")
+        b3.connect("clicked", lambda w: self.setpct(100))
+        b4 = Gtk.Button(label="省电 40%")
+        b4.connect("clicked", lambda w: self.setpct(40))
+        for b in (b1, b2, b3, b4):
+            b.set_size_request(-1, 64)
+            h.pack_start(b, True, True, 0)
+        v.pack_start(h, False, False, 0)
+        self.tab(v, "亮度")
+
+    def on_scale_preview(self, scale):
+        # 拖动时只更新数字，不写 sysfs，避免触屏卡顿
+        self.lbl_pct.set_label("%d%%" % int(scale.get_value()))
+
+    def on_scale_commit(self, scale, event):
+        self.setpct(int(scale.get_value()), from_scale=True)
+        return False
+
+    def adjust(self, delta):
+        p = int(self.scale.get_value()) + delta
+        p = max(1, min(100, p))
+        self.scale.set_value(p)
+
+    def setpct(self, pct, from_scale=False):
+        r = api("/status").get("data", {})
+        try:
+            mx = int(r.get("max_brightness", 4095))
+        except Exception:
+            mx = 4095
+        val = max(1, int(mx * pct / 100))
+        res = api("/brightness", {"value": val})
+        if res.get("ok"):
+            self.lbl_pct.set_label("%d%%" % pct)
+            if not from_scale:
+                self.scale.set_value(pct)
+            self.msg("亮度已设为 %d%%" % pct)
+        else:
+            self.msg("失败: %s" % res.get("error"))
+
+    # ---------- 充电 ----------
+    def page_charge(self):
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        v.set_border_width(16)
+        title = Gtk.Label(label="<b>充电精细化管理</b>")
+        title.set_use_markup(True)
+        v.pack_start(title, False, False, 0)
+
+        r = api("/status").get("data", {})
+        c = r.get("config", {})
+        self.lbl_bat = Gtk.Label(label="电量: %s%%   状态: %s" %
+                                 (r.get("capacity", "?"), r.get("status", "?")))
+        self.lbl_cur = Gtk.Label(label="当前输入电流: %s µA" % r.get("limit", "?"))
+        v.pack_start(self.lbl_bat, False, False, 0)
+        v.pack_start(self.lbl_cur, False, False, 0)
+
+        # 快捷档位：一键设为"平时电流"并立即应用
+        v.pack_start(Gtk.Label(label="<b>平时电流快捷档（点击立即生效）</b>",
+                               use_markup=True, xalign=0), False, False, 0)
+        hq = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        for label, ua in (("涓流 0.3A", 300000), ("0.5A", 500000), ("1A", 1000000),
+                          ("1.5A", 1500000), ("2A", 2000000)):
+            b = Gtk.Button(label=label)
+            b.connect("clicked", lambda w, u=ua: self.quick_current(u))
+            b.set_size_request(-1, 64)
+            hq.pack_start(b, True, True, 0)
+        v.pack_start(hq, False, False, 0)
+
+        grid = Gtk.Grid(column_spacing=10, row_spacing=10)
+        self.e_normal = Gtk.Entry(text=str(c.get("normal_current", "2000000")))
+        self.e_trickle = Gtk.Entry(text=str(c.get("trickle_current", "300000")))
+        self.e_th = Gtk.Entry(text=str(c.get("trickle_threshold", "90")))
+        self.e_int = Gtk.Entry(text=str(c.get("interval", "30")))
+        rows = [
+            ("平时电流 (µA)", self.e_normal, "如 2000000 = 2A 快充"),
+            ("涓流电流 (µA)", self.e_trickle, "如 300000 = 0.3A 护电池"),
+            ("涓流阈值 (%)", self.e_th, "电量达到此值转涓流"),
+            ("检查间隔 (秒)", self.e_int, "最小 5 秒"),
+        ]
+        for i, (lab, ent, tip) in enumerate(rows):
+            grid.attach(Gtk.Label(label=lab, xalign=0), 0, i, 1, 1)
+            ent.set_size_request(220, 56)
+            ent.set_tooltip_text(tip)
+            grid.attach(ent, 1, i, 1, 1)
+        v.pack_start(grid, False, False, 0)
+
+        h = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        b_apply = Gtk.Button(label="保存全部设置")
+        b_apply.connect("clicked", self.on_charge_apply)
+        b_apply.set_size_request(-1, 64)
+        h.pack_start(b_apply, True, True, 0)
+        b_now = Gtk.Button(label="临时设涓流")
+        b_now.connect("clicked", lambda w: self.on_charge_now(int(self.e_trickle.get_text() or 300000)))
+        b_now.set_size_request(-1, 64)
+        h.pack_start(b_now, True, True, 0)
+        v.pack_start(h, False, False, 0)
+        self.tab(v, "充电")
+
+    def quick_current(self, ua):
+        """一键档位：写入平时电流并立即应用全部配置。"""
+        self.e_normal.set_text(str(ua))
+        self.on_charge_apply(None)
+
+    def on_charge_apply(self, w):
+        data = {}
+        for key, ent in (("normal_current", self.e_normal), ("trickle_current", self.e_trickle),
+                         ("trickle_threshold", self.e_th), ("interval", self.e_int)):
+            try:
+                data[key] = int(ent.get_text())
+            except Exception:
+                self.msg("请输入数字: " + key)
+                return
+        r = api("/charge-config", data)
+        if r.get("ok"):
+            self.msg("已保存，当前电流 %s µA" % r.get("applied", "?"))
+        else:
+            self.msg("失败: " + str(r.get("error")))
+        self.refresh_status()
+
+    def on_charge_now(self, val):
+        r = api("/charge", {"current": val})
+        if r.get("ok"):
+            self.msg("电流已临时设为 %s µA" % val)
+        else:
+            self.msg("失败")
+        self.refresh_status()
+
+    # ---------- 应用管理 ----------
+    def page_apps(self):
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        v.set_border_width(16)
+        title = Gtk.Label(label="<b>应用管理（搜索 / 安装 / 卸载）</b>")
+        title.set_use_markup(True)
+        v.pack_start(title, False, False, 0)
+
+        # 搜索/安装合一输入框：输入即筛选列表；列表里没有的包名点"安装"在线装
+        h = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.e_pkg = Gtk.Entry()
+        self.e_pkg.set_placeholder_text("🔍 搜索已装包，或输入新包名点安装")
+        self.e_pkg.set_size_request(-1, 56)
+        self.e_pkg.connect("changed", self.on_search)
+        h.pack_start(self.e_pkg, True, True, 0)
+        self.b_inst = Gtk.Button(label="安装")
+        self.b_inst.connect("clicked", self.on_install)
+        self.b_inst.set_size_request(130, 56)
+        h.pack_start(self.b_inst, False, False, 0)
+        v.pack_start(h, False, False, 0)
+
+        # 已安装列表：支持点列头排序、实时筛选
+        self.store = Gtk.ListStore(str, str, int, str)  # 包名, 版本, 大小KB, 大小显示
+        self.store.set_sort_column_id(0, Gtk.SortType.ASCENDING)
+        self.filter = self.store.filter_new()
+        self.filter.set_visible_func(self.apps_visible)
+        tv = Gtk.TreeView(model=self.filter)
+        tv.set_rules_hint(True)
+        col_name = Gtk.TreeViewColumn("包名", Gtk.CellRendererText(), text=0)
+        col_name.set_sort_column_id(0)
+        col_name.set_resizable(True)
+        col_name.set_min_width(180)
+        col_ver = Gtk.TreeViewColumn("版本", Gtk.CellRendererText(), text=1)
+        col_ver.set_sort_column_id(1)
+        col_size = Gtk.TreeViewColumn("大小", Gtk.CellRendererText(), text=3)
+        col_size.set_sort_column_id(2)
+        for c in (col_name, col_ver, col_size):
+            tv.append_column(c)
+        sw = Gtk.ScrolledWindow()
+        sw.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        sw.add(tv)
+        sw.set_min_content_height(320)
+        sw.set_vexpand(True)
+        v.pack_start(sw, True, True, 0)
+
+        self.sel = tv.get_selection()
+        self.lbl_count = Gtk.Label(label="加载中...", xalign=0)
+        v.pack_start(self.lbl_count, False, False, 0)
+
+        hb = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.b_rm = Gtk.Button(label="卸载选中")
+        self.b_rm.connect("clicked", self.on_remove)
+        self.b_rm.set_size_request(-1, 64)
+        hb.pack_start(self.b_rm, True, True, 0)
+        self.b_up = Gtk.Button(label="更新源")
+        self.b_up.connect("clicked", self.on_update)
+        self.b_up.set_size_request(-1, 64)
+        hb.pack_start(self.b_up, True, True, 0)
+        self.b_clean = Gtk.Button(label="清理孤儿包")
+        self.b_clean.connect("clicked", self.on_autoremove)
+        self.b_clean.set_size_request(-1, 64)
+        hb.pack_start(self.b_clean, True, True, 0)
+        v.pack_start(hb, False, False, 0)
+
+        self.logview = Gtk.TextView()
+        self.logview.set_editable(False)
+        self.logview.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        self.logbuf = self.logview.get_buffer()
+        sw2 = Gtk.ScrolledWindow()
+        sw2.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        sw2.add(self.logview)
+        sw2.set_min_content_height(96)
+        v.pack_start(sw2, False, False, 0)
+        self.tab(v, "应用", scroll=False)
+
+        threading.Thread(target=self.load_apps, daemon=True).start()
+
+    def set_busy(self, busy, text=None):
+        """apt 操作进行中禁用全部操作按钮，防止并发请求撞系统锁。"""
+        self._busy = busy
+        for b in (self.b_inst, self.b_rm, self.b_up, self.b_clean):
+            b.set_sensitive(not busy)
+        if text:
+            self.msg(text)
+
+    def apps_visible(self, model, it, data):
+        if not self.search_text:
+            return True
+        return self.search_text in model.get_value(it, 0).lower()
+
+    def on_search(self, e):
+        self.search_text = e.get_text().strip().lower()
+        self.filter.refilter()
+        n = len(list(self.filter))
+        self.lbl_count.set_label("匹配 %d 个包" % n if self.search_text else "共 %d 个已安装包" % n)
+
+    def load_apps(self):
+        r = api("/apps")
+        apps = r.get("data", [])
+        def fill():
+            self.store.clear()
+            for a in apps:
+                self.store.append([a["name"], a["version"], int(a.get("size", 0) or 0),
+                                   human_size(a.get("size", 0))])
+            total = len(list(self.filter))
+            self.lbl_count.set_label("共 %d 个已安装包" % total)
+        GLib.idle_add(fill)
+
+    def log(self, text):
+        self.logbuf.set_text(text or "")
+        self.msg((text or "")[-120:])
+
+    def on_install(self, w):
+        if getattr(self, "_busy", False):
+            return
+        name = self.e_pkg.get_text().strip()
+        if not name:
+            self.msg("请输入包名")
+            return
+        self.set_busy(True, "正在安装 %s ... 请等底部日志显示完成" % name)
+        self.log("正在安装 %s ..." % name)
+        long_api("/app/install", {"name": name},
+                 lambda ok, t: (self.log(t), self.set_busy(False), self.load_apps()))
+
+    def on_remove(self, w):
+        if getattr(self, "_busy", False):
+            return
+        model, it = self.sel.get_selected()
+        if not it:
+            self.msg("请先选中一个包")
+            return
+        name = model.get_value(it, 0)
+        d = Gtk.MessageDialog(self, 0, Gtk.MessageType.QUESTION, Gtk.ButtonsType.YES_NO,
+                              "确定卸载 %s ?" % name)
+        if d.run() == Gtk.ResponseType.YES:
+            d.destroy()
+            self.set_busy(True, "正在卸载 %s ... 请等待完成" % name)
+            self.log("正在卸载 %s ..." % name)
+            long_api("/app/remove", {"name": name},
+                     lambda ok, t: (self.log(t), self.set_busy(False), self.load_apps()))
+        else:
+            d.destroy()
+
+    def on_update(self, w):
+        if getattr(self, "_busy", False):
+            return
+        self.set_busy(True, "正在更新软件源 ... 请等待完成")
+        self.log("正在更新软件源 ...")
+        long_api("/apt-update", {}, lambda ok, t: (self.log(t), self.set_busy(False)))
+
+    def on_autoremove(self, w):
+        if getattr(self, "_busy", False):
+            return
+        d = Gtk.MessageDialog(self, 0, Gtk.MessageType.QUESTION, Gtk.ButtonsType.YES_NO,
+                              "清理所有孤儿依赖包（autoremove --purge）?")
+        if d.run() == Gtk.ResponseType.YES:
+            d.destroy()
+            self.set_busy(True, "正在清理孤儿包 ... 请等待完成")
+            self.log("正在清理 ...")
+            long_api("/app/autoremove", {},
+                     lambda ok, t: (self.log(t), self.set_busy(False), self.load_apps()))
+        else:
+            d.destroy()
+
+    # ---------- 软件源 ----------
+    def page_sources(self):
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        v.set_border_width(16)
+        title = Gtk.Label(label="<b>软件源地址（继承系统原有配置）</b>")
+        title.set_use_markup(True)
+        v.pack_start(title, False, False, 0)
+        self.src_store = Gtk.ListStore(str, str)
+        tv = Gtk.TreeView(model=self.src_store)
+        for i, col in enumerate(("文件", "内容")):
+            tv.append_column(Gtk.TreeViewColumn(col, Gtk.CellRendererText(), text=i))
+        sw = Gtk.ScrolledWindow()
+        sw.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        sw.add(tv)
+        sw.set_min_content_height(140)
+        v.pack_start(sw, False, False, 0)
+        self.src_sel = tv.get_selection()
+
+        self.e_src = Gtk.TextView()
+        self.e_src.set_size_request(-1, 180)
+        sw2 = Gtk.ScrolledWindow()
+        sw2.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        sw2.add(self.e_src)
+        v.pack_start(sw2, False, False, 0)
+        self.src_buf = self.e_src.get_buffer()
+        tv.get_selection().connect("changed", self.on_src_select)
+
+        h = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        b_save = Gtk.Button(label="保存此源")
+        b_save.connect("clicked", self.on_src_save)
+        b_save.set_size_request(-1, 64)
+        h.pack_start(b_save, True, True, 0)
+        v.pack_start(h, False, False, 0)
+        self.tab(v, "软件源")
+        threading.Thread(target=self.load_sources, daemon=True).start()
+
+    def load_sources(self):
+        r = api("/sources")
+        data = r.get("data", [])
+        def fill():
+            self.src_store.clear()
+            for f in data:
+                self.src_store.append([f["file"], f["content"].replace("\n", " ")])
+        GLib.idle_add(fill)
+
+    def on_src_select(self, sel):
+        model, it = sel.get_selected()
+        if not it:
+            return
+        path = model.get_value(it, 0)
+        r = api("/sources").get("data", [])
+        for f in r:
+            if f["file"] == path:
+                self.src_buf.set_text(f["content"])
+                self._src_path = path
+                break
+
+    def on_src_save(self, w):
+        if not hasattr(self, "_src_path"):
+            self.msg("请先选择一个源文件")
+            return
+        text = self.src_buf.get_text(self.src_buf.get_start_iter(),
+                                     self.src_buf.get_end_iter(), True)
+        r = api("/source", {"file": self._src_path, "content": text})
+        self.msg("已保存（已自动备份原文件）" if r.get("ok") else "失败: " + str(r.get("error")))
+
+    # ---------- 状态刷新 ----------
+    def refresh_status(self):
+        r = api("/status")
+        if r.get("ok"):
+            d = r["data"]
+            self.lbl_bat.set_label("电量: %s%%   状态: %s" % (d.get("capacity", "?"), d.get("status", "?")))
+            self.lbl_cur.set_label("当前输入电流: %s µA" % d.get("limit", "?"))
+        return True
+
+
+def main():
+    css = b"""
+    window { background-color: #f6f6f6; }
+    .big { font-size: 42px; }
+    button { font-size: 19px; min-height: 56px; }
+    entry { font-size: 18px; }
+    label { font-size: 17px; }
+    notebook tab label { font-size: 18px; padding: 8px 14px; }
+    treeview { font-size: 16px; }
+    """
+    provider = Gtk.CssProvider()
+    provider.load_from_data(css)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider,
+                                             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    App().show_all()
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    main()

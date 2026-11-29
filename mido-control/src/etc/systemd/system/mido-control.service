@@ -1,0 +1,14 @@
+[Unit]
+Description=mido Control Center - privileged backend
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/lib/mido-control/server.py
+Restart=always
+RestartSec=3
+StandardOutput=append:/var/log/mido-control.log
+StandardError=append:/var/log/mido-control.log
+
+[Install]
+WantedBy=multi-user.target

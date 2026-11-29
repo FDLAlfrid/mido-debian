@@ -1,0 +1,42 @@
+#!/bin/sh
+set -e
+
+# 1. 生成随机 token（前后端通信密钥）
+if [ ! -f /etc/mido-control-token ]; then
+    head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24 > /etc/mido-control-token
+    echo "" >> /etc/mido-control-token
+fi
+chmod 644 /etc/mido-control-token
+
+# 2. 默认配置
+if [ ! -f /etc/mido-control.conf ]; then
+    cat > /etc/mido-control.conf <<'EOF'
+normal_current=2000000
+trickle_current=300000
+trickle_threshold=90
+interval=30
+EOF
+fi
+
+# 3. 权限
+chmod +x /usr/local/bin/mido-control
+chmod +x /usr/local/lib/mido-control/server.py
+chmod +x /usr/local/lib/mido-control/gui.py
+chmod 755 /usr/local/lib/mido-control
+
+# 4. 停掉旧的充电服务，避免同时写电流节点冲突
+if [ -f /etc/systemd/system/charge-smart.service ]; then
+    systemctl disable --now charge-smart.service 2>/dev/null || true
+fi
+if [ -f /etc/systemd/system/charge-fix.service ]; then
+    systemctl disable --now charge-fix.service 2>/dev/null || true
+fi
+
+# 5. 图标缓存 + 启用服务
+gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
+update-desktop-database /usr/share/applications 2>/dev/null || true
+systemctl daemon-reload 2>/dev/null || true
+systemctl enable --now mido-control.service 2>/dev/null || true
+
+echo "mido-control installed. Run 'mido-control' from app drawer or terminal."
+exit 0

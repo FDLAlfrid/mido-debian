@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=mido 控制中心
+Comment=亮度 / 充电 / 应用管理 一体工具
+Exec=/usr/local/bin/mido-control
+Icon=mido-control
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true
